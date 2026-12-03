@@ -2,77 +2,25 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Sparkles, Smartphone, Tablet, ChevronRight, Check } from 'lucide-react';
 import { soundFx } from '../utils/sound';
+import { useContent } from '../context/ContentContext';
 
 export default function NightDevicesMockup({ onOpenBook }) {
-  // 4 Buku Cerita Anak Nyata untuk Mockup Interaktif
-  const books = [
-    {
-      id: "rara-dan-bimo",
-      judul: "Rara dan Bimo Sedih Karena Asap Pekat",
-      penulis: "Ana Tri Rahayu, S.Pd.",
-      tag: "Hutan & Udara Bersih",
-      tabletCover: "/assets/books/cover-rara-bimo.jpg",
-      phonePage: "/assets/books/rara-bimo/page_2.jpg",
-      halaman: 19
-    },
-    {
-      id: "detektif-sampah",
-      judul: "Detektif Cilik Pemilah Sampah",
-      penulis: "Evi Noviyah",
-      tag: "Pilah Sampah",
-      tabletCover: "/assets/books/cover-detektif-sampah.jpg",
-      phonePage: "/assets/books/detektif-sampah/page_2.jpg",
-      halaman: 16
-    },
-    {
-      id: "rahasia-pohon-jambu",
-      judul: "Nail, Alifa, & Rahasia Pohon Jambu",
-      penulis: "Wilda Widya PB",
-      tag: "Pohon & Sekolah Asri",
-      tabletCover: "/assets/books/cover-rahasia-pohon-jambu.jpg",
-      phonePage: "/assets/books/rahasia-pohon-jambu/page_2.jpg",
-      halaman: 16
-    },
-    {
-      id: "kali-kecil",
-      judul: "Kali Kecil, Sahabat Besar",
-      penulis: "Ria Oktari Pamungkas",
-      tag: "Sungai Bersih",
-      tabletCover: "/assets/books/cover-kali-kecil.jpg",
-      phonePage: "/assets/books/kali-kecil/page_2.jpg",
-      halaman: 15
-    },
-    {
-      id: "baim-dan-rani",
-      judul: "Baim dan Rani",
-      penulis: "Effi Tugiarti, S.Pd",
-      tag: "Ikan & Sungai",
-      tabletCover: "/assets/books/cover-baim-dan-rani.jpg",
-      phonePage: "/assets/books/baim-dan-rani/page_3.jpg",
-      halaman: 19
-    },
-    {
-      id: "jejak-kaki-kiki",
-      judul: "Jejak Kaki Kiki di Tepi Pantai",
-      penulis: "Hartati",
-      tag: "Pantai & Laut",
-      tabletCover: "/assets/books/cover-jejak-kaki-kiki.jpg",
-      phonePage: "/assets/books/jejak-kaki-kiki/page_3.jpg",
-      halaman: 19
-    },
-    {
-      id: "bumi-kepanasan",
-      judul: "Bumi Sedang Kepanasan",
-      penulis: "Yanike Martinawaty, S.Pd",
-      tag: "Bumi Sejuk",
-      tabletCover: "/assets/books/cover-bumi-kepanasan.jpg",
-      phonePage: "/assets/books/bumi-kepanasan/page_2.jpg",
-      halaman: 14
-    }
-  ];
+  const { books: sourceBooks } = useContent();
+
+  const books = sourceBooks.map((b) => ({
+    id: b.id,
+    judul: b.judul,
+    penulis: b.penulis,
+    tag: b.badge || 'Cerita Alam',
+    tabletCover: b.cover,
+    phonePage: (b.pages && b.pages[1]) || (b.pages && b.pages[0]) || b.cover,
+    halaman: b.halaman || b.total || (b.pages ? b.pages.length : 1),
+  }));
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const activeBook = books[activeIndex];
+  const safeIndex = books.length > 0 ? activeIndex % books.length : 0;
+  const activeBook = books[safeIndex];
+  if (!activeBook) return null;
 
   const handleSelectBook = (index) => {
     soundFx.playPageTurn();

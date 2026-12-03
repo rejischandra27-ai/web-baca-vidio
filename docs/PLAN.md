@@ -51,3 +51,27 @@ Mengintegrasikan 4 buku cerita anak bertema lingkungan hidup (Echo Green):
 - `npm run build`: **LULUS** (Bundle sukses di-generate di `dist/`)
 - Dev Server Lokal: `http://localhost:3000/`
 - **Cloudflare Public Tunnel (Demo Online):** `https://cycles-stat-set-hold.trycloudflare.com` (Status: **Aktif & Terverifikasi HTTP 200**)
+
+---
+
+## 5. Rencana Pengembangan Baru: Dashboard CMS (Buku, Video, Kontributor), Revisi "Video", & Panduan
+- **Status:** `done` (Implementasi selesai dan terverifikasi lewat `npm test`, `npm run build`, serta preview HTTP 200; menunggu kredensial Supabase dan persetujuan `DEPLOY` dari pengguna)
+- **Keputusan Terkonfirmasi:**
+  - Penyimpanan online menggunakan **Supabase** (Database PostgreSQL + Storage + Auth).
+  - Login Dashboard menggunakan **Email & Kata Sandi (Supabase Auth)**.
+  - **7 buku lama**, **14 video lama**, dan **7 kontributor awal** ikut dimigrasi ke Supabase agar tampil dan dapat diedit/dihapus melalui Dashboard.
+  - **Dashboard CMS (`/dashboard`)** mencakup pengelolaan **Buku** (Tambah, Edit, Hapus + konversi PDF ke halaman flipbook otomatis), **Video** (Tambah, Ubah, Hapus via upload MP4 `<= 50 MB` atau tempel link YouTube/Google Drive), dan **Kontributor** (Tambah, Edit, Hapus profil penulis buku & pembuat video).
+  - **Revisi Ejaan & Navigasi:** Seluruh istilah `Vidio` diubah menjadi **`Video`** (*Video Animasi*, *Video Bercerita*, dll.), dan menu **`Kontributor`** ditambahkan di Navbar (rute `/kontributor`). `AGENTS.md` telah diperbarui.
+  - Desain Dashboard **minimalis, cantik (tema Echo Green), dan ramah orang tua / guru TK**, dilengkapi **Panduan Penggunaan** interaktif di Dashboard serta dokumen `docs/PANDUAN_DASHBOARD.md` untuk dosen.
+- **Keputusan Terbuka / Menunggu Input Pengaturan Produksi (`TBD`):**
+  - Kredensial proyek Supabase (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) diisi pengguna pada `.env` lokal dan Environment Variables Vercel saat akan menjalankan mode online penuh (website tetap berjalan dengan data default bila `.env` belum diisi).
+
+### Urutan Task Implementasi (`BUILD`)
+1. Finalisasi `docs/ARCHITECTURE.md` dan `docs/SECURITY.md`.
+2. Buat skema & seed database di `supabase/setup.sql`.
+3. Pasang `@supabase/supabase-js`, `pdfjs-dist`, dan `vitest`; terapkan TDD (`RED → GREEN`) untuk `src/utils/mediaHelpers.js` dan `src/services/cmsService.js`.
+4. Bangun `src/data/defaultBooks.js`, `src/data/defaultContributors.js`, perbarui `src/data/videosData.js`, dan buat `src/context/ContentContext.jsx`.
+5. Perbarui seluruh ejaan `Vidio` → `Video` dan hubungkan komponen publik (`Navbar`, `HeroSection`, `MeadowSection`, `ActionSection`, `NightSection`, `NightDevicesMockup`, `StoryReaderModal`, `VideoModal`, `Footer`) ke `ContentContext`.
+6. Bangun Halaman Kontributor (`src/pages/ContributorsPage.jsx`) di rute `/kontributor`.
+7. Bangun Halaman Dashboard Guru TK (`src/pages/DashboardPage.jsx`) di rute `/dashboard` (Login, CRUD Buku + PDF page renderer, CRUD Video, CRUD Kontributor, Panduan cetak).
+8. Tulis `docs/PANDUAN_DASHBOARD.md` dan jalankan verifikasi `npm test` + `npm run build`.

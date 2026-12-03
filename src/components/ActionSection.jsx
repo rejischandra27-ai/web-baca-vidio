@@ -2,20 +2,23 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Play, Music, Sparkles, CheckCircle, Video, Clock, User, Film, BookOpen } from 'lucide-react';
 import { soundFx } from '../utils/sound';
-import { videosData } from '../data/videosData';
+import { useContent } from '../context/ContentContext';
 
 export default function ActionSection({ onOpenVideoModal, activeCategory = "all", onSelectCategory }) {
+  const { videos: videosData } = useContent();
   const [selectedVideoId, setSelectedVideoId] = useState("jaga-bumi-kita");
   const [categoryFilter, setCategoryFilter] = useState(activeCategory);
 
   useEffect(() => {
     setCategoryFilter(activeCategory);
     if (activeCategory === "animasi") {
-      setSelectedVideoId("jaga-bumi-kita");
+      const firstAnim = videosData.find((v) => v.tipe === 'animasi');
+      if (firstAnim) setSelectedVideoId(firstAnim.id);
     } else if (activeCategory === "bercerita") {
-      setSelectedVideoId("rara-bimo");
+      const firstStory = videosData.find((v) => v.tipe === 'bercerita');
+      if (firstStory) setSelectedVideoId(firstStory.id);
     }
-  }, [activeCategory]);
+  }, [activeCategory, videosData]);
 
   const handleFilterChange = (cat) => {
     soundFx.playChime(620);
@@ -24,9 +27,11 @@ export default function ActionSection({ onOpenVideoModal, activeCategory = "all"
       onSelectCategory(cat);
     }
     if (cat === "animasi") {
-      setSelectedVideoId("jaga-bumi-kita");
+      const firstAnim = videosData.find((v) => v.tipe === 'animasi');
+      if (firstAnim) setSelectedVideoId(firstAnim.id);
     } else if (cat === "bercerita") {
-      setSelectedVideoId("rara-bimo");
+      const firstStory = videosData.find((v) => v.tipe === 'bercerita');
+      if (firstStory) setSelectedVideoId(firstStory.id);
     }
   };
 
@@ -35,6 +40,7 @@ export default function ActionSection({ onOpenVideoModal, activeCategory = "all"
     : videosData.filter(v => v.tipe === categoryFilter || v.tipe2 === categoryFilter);
 
   const activeVideo = videosData.find(v => v.id === selectedVideoId) || filteredVideos[0] || videosData[0];
+  if (!activeVideo) return null;
 
   const handlePlayVideo = (id) => {
     soundFx.playChime(700);
@@ -43,7 +49,7 @@ export default function ActionSection({ onOpenVideoModal, activeCategory = "all"
 
   return (
     <section
-      id="vidio"
+      id="video"
       className="relative py-28 px-4 sm:px-6 overflow-hidden bg-[#f4f9f4] text-center scroll-mt-12"
       style={{
         backgroundImage: `
@@ -53,8 +59,9 @@ export default function ActionSection({ onOpenVideoModal, activeCategory = "all"
       }}
     >
       {/* Scroll Anchors for Navbar Links */}
-      <div id="vidio-animasi" className="absolute top-12 pointer-events-none" />
-      <div id="vidio-bercerita" className="absolute top-12 pointer-events-none" />
+      <div id="vidio" className="absolute top-0 pointer-events-none" />
+      <div id="video-animasi" className="absolute top-12 pointer-events-none" />
+      <div id="video-bercerita" className="absolute top-12 pointer-events-none" />
 
       <div className="max-w-6xl mx-auto relative z-10 flex flex-col items-center">
         
@@ -67,19 +74,19 @@ export default function ActionSection({ onOpenVideoModal, activeCategory = "all"
           className="max-w-3xl mx-auto mb-8"
         >
           <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#2e7d32]/10 border border-[#2e7d32]/25 text-xs font-bold uppercase tracking-wider text-[#2e7d32] mb-3">
-            <Video size={14} /> Koleksi Vidio Sahabat Alam
+            <Video size={14} /> Koleksi Video Sahabat Alam
           </div>
 
           <h2 className="font-storybook text-4xl sm:text-5xl font-bold text-[#0e2b17] tracking-tight">
-            Vidio Animasi & Vidio Bercerita.
+            Video Animasi & Video Bercerita.
           </h2>
 
           <p className="mt-3 text-base sm:text-lg text-[#335e3d] font-normal max-w-xl mx-auto leading-relaxed">
             Pilih lagu animasi anak ramah lingkungan atau saksikan kegiatan mendongeng interaktif yang mengedukasi cinta alam sejak dini.
           </p>
 
-          {/* CATEGORY TABS SWITCHER: Semua, Vidio Animasi, Vidio Bercerita */}
-          <div className="mt-6 inline-flex items-center gap-2 p-1.5 rounded-full bg-white border border-[#2e7d32]/20 shadow-md">
+          {/* CATEGORY TABS SWITCHER: Semua, Video Animasi, Video Bercerita */}
+          <div className="mt-6 inline-flex flex-wrap justify-center items-center gap-2 p-1.5 rounded-full bg-white border border-[#2e7d32]/20 shadow-md">
             <button
               onClick={() => handleFilterChange("all")}
               className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${
@@ -88,7 +95,7 @@ export default function ActionSection({ onOpenVideoModal, activeCategory = "all"
                   : 'text-[#1b4d24] hover:bg-[#2e7d32]/10'
               }`}
             >
-              Semua Vidio ({videosData.length})
+              Semua Video ({videosData.length})
             </button>
 
             <button
@@ -99,7 +106,7 @@ export default function ActionSection({ onOpenVideoModal, activeCategory = "all"
                   : 'text-[#1b4d24] hover:bg-[#2e7d32]/10'
               }`}
             >
-              <Film size={14} /> Vidio Animasi ({videosData.filter(v => v.tipe === 'animasi' || v.tipe2 === 'animasi').length})
+              <Film size={14} /> Video Animasi ({videosData.filter(v => v.tipe === 'animasi' || v.tipe2 === 'animasi').length})
             </button>
 
             <button
@@ -110,7 +117,7 @@ export default function ActionSection({ onOpenVideoModal, activeCategory = "all"
                   : 'text-[#1b4d24] hover:bg-[#2e7d32]/10'
               }`}
             >
-              <BookOpen size={14} /> Vidio Bercerita ({videosData.filter(v => v.tipe === 'bercerita' || v.tipe2 === 'bercerita').length})
+              <BookOpen size={14} /> Video Bercerita ({videosData.filter(v => v.tipe === 'bercerita' || v.tipe2 === 'bercerita').length})
             </button>
           </div>
         </motion.div>
@@ -177,7 +184,7 @@ export default function ActionSection({ onOpenVideoModal, activeCategory = "all"
               </div>
 
               <div className="absolute bottom-3 right-3 bg-[#0e2b17]/90 backdrop-blur-sm text-white text-[11px] font-medium px-3.5 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap shadow-md border border-white/20">
-                ▶ Klik untuk Putar Vidio
+                ▶ Klik untuk Putar Video
               </div>
             </div>
           </div>
@@ -189,13 +196,13 @@ export default function ActionSection({ onOpenVideoModal, activeCategory = "all"
             <h3 className="font-storybook text-2xl font-bold text-[#0e2b17] flex items-center gap-2">
               <span>
                 {categoryFilter === "animasi"
-                  ? "Koleksi Vidio Animasi"
+                  ? "Koleksi Video Animasi"
                   : categoryFilter === "bercerita"
-                  ? "Koleksi Vidio Bercerita"
-                  : `Daftar ${videosData.length} Vidio Edukasi`}
+                  ? "Koleksi Video Bercerita"
+                  : `Daftar ${videosData.length} Video Edukasi`}
               </span>
             </h3>
-            <span className="text-xs font-semibold text-[#2e7d32]">Pilih vidio untuk ditonton</span>
+            <span className="text-xs font-semibold text-[#2e7d32]">Pilih video untuk ditonton</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 text-left">
@@ -263,7 +270,7 @@ export default function ActionSection({ onOpenVideoModal, activeCategory = "all"
                     className="w-full py-2 rounded-xl bg-[#2e7d32]/10 hover:bg-[#2e7d32] text-[#2e7d32] hover:text-white text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Play size={13} className="fill-current" />
-                    <span>Tonton Vidio</span>
+                    <span>Tonton Video</span>
                   </button>
                 </div>
               </div>

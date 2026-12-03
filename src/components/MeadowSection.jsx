@@ -2,103 +2,11 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { BookOpen, Download, User, CheckCircle, Sparkles, Filter } from 'lucide-react';
 import { soundFx } from '../utils/sound';
+import { useContent } from '../context/ContentContext';
 
 export default function MeadowSection({ onSelectBook }) {
+  const { books } = useContent();
   const [activeFilter, setActiveFilter] = useState("all");
-
-  const books = [
-    {
-      id: "detektif-sampah",
-      judul: "Detektif Cilik Pemilah Sampah",
-      subjudul: "Petualangan Kecil Menyelamatkan Bumi",
-      penulis: "Evi Noviyah",
-      usia: "Usia 5-6 Tahun",
-      halaman: 16,
-      badge: "Pilah Sampah",
-      category: "sampah",
-      deskripsi: "Aisyah, Bima, dan Nala belajar memilah sampah organik, kertas, dan plastik di sekolah demi bumi yang asri.",
-      cover: "/assets/books/cover-detektif-sampah.jpg",
-      pdf: "https://github.com/rejischandra27-ai/web-baca-vidio/releases/download/v1.0.0/buku-detektif-pemilah-sampah.pdf"
-    },
-    {
-      id: "rara-dan-bimo",
-      judul: "Rara dan Bimo Sedih Karena Asap Pekat",
-      subjudul: "Cerita Tentang Udara Bersih & Hutan yang Harus Kita Jaga",
-      penulis: "Ana Tri Rahayu, S.Pd.",
-      usia: "Semua Usia",
-      halaman: 19,
-      badge: "Hutan Lestari",
-      category: "hutan",
-      deskripsi: "Langit biru berubah kelabu karena kebakaran hutan. Mengajarkan anak pentingnya merawat pohon agar udara tetap sejuk.",
-      cover: "/assets/books/cover-rara-bimo.jpg",
-      pdf: "https://github.com/rejischandra27-ai/web-baca-vidio/releases/download/v1.0.0/buku-rara-dan-bimo.pdf"
-    },
-    {
-      id: "rahasia-pohon-jambu",
-      judul: "Nail, Alifa, dan Rahasia Pohon Jambu",
-      subjudul: "Bumi Sejuk, Sekolahku Nyaman",
-      penulis: "Wilda Widya Panji Buwani",
-      usia: "Usia 4-7 Tahun",
-      halaman: 16,
-      badge: "Pohon Rindang",
-      category: "pohon",
-      deskripsi: "Nail dan Alifa bertemu pohon jambu 'Jaja', belajar rahasia daun yang teduh serta merawat alam di sekolah.",
-      cover: "/assets/books/cover-rahasia-pohon-jambu.jpg",
-      pdf: "https://github.com/rejischandra27-ai/web-baca-vidio/releases/download/v1.0.0/buku-rahasia-pohon-jambu.pdf"
-    },
-    {
-      id: "kali-kecil",
-      judul: "Kali Kecil, Sahabat Besar",
-      subjudul: "Petualangan Anak-Anak Menjaga Lingkungan",
-      penulis: "Ria Oktari Pamungkas",
-      usia: "Semua Usia",
-      halaman: 15,
-      badge: "Sungai Bersih",
-      category: "air",
-      deskripsi: "Bu Guru Ria bersama anak-anak bergotong royong membersihkan kali kecil dekat sekolah agar air kembali jernih.",
-      cover: "/assets/books/cover-kali-kecil.jpg",
-      pdf: "https://github.com/rejischandra27-ai/web-baca-vidio/releases/download/v1.0.0/buku-kali-kecil.pdf"
-    },
-    {
-      id: "baim-dan-rani",
-      judul: "Baim dan Rani",
-      subjudul: "Sedih Melihat Ikan Kecil yang Tidak Bisa Berenang karena Dikelilingi Sampah",
-      penulis: "Effi Tugiarti, S.Pd",
-      usia: "Usia 4-8 Tahun",
-      halaman: 19,
-      badge: "Sungai Bersih",
-      category: "air",
-      deskripsi: "Baim dan Rani melihat ikan kecil kesulitan berenang di sungai karena tumpukan sampah. Bersama Pak Sungai, mereka belajar menjaga kebersihan air.",
-      cover: "/assets/books/cover-baim-dan-rani.jpg",
-      pdf: "/assets/books/buku-baim-dan-rani.pdf"
-    },
-    {
-      id: "jejak-kaki-kiki",
-      judul: "Jejak Kaki Kiki di Tepi Pantai",
-      subjudul: "Petualangan Kiki & Bimo Menjaga Laut Bersih",
-      penulis: "Hartati",
-      usia: "Semua Usia",
-      halaman: 19,
-      badge: "Pantai Bersih",
-      category: "pantai",
-      deskripsi: "Kiki dan Bimo bermain di pantai yang indah. Ketika Kiki membuang sampah plastik sembarangan, ia menyadari bahayanya bagi laut dan satwa. Cerita edukatif menjaga kebersihan pantai.",
-      cover: "/assets/books/cover-jejak-kaki-kiki.jpg",
-      pdf: "/assets/books/buku-jejak-kaki-kiki.pdf"
-    },
-    {
-      id: "bumi-kepanasan",
-      judul: "Bumi Sedang Kepanasan",
-      subjudul: "Kisah Lala & Bimo Menjaga Suhu Bumi Tetap Sejuk",
-      penulis: "Yanike Martinawaty, S.Pd",
-      usia: "Usia 4-8 Tahun",
-      halaman: 14,
-      badge: "Bumi Sejuk",
-      category: "bumi",
-      deskripsi: "Lala dan Bimo merasakan terik matahari yang semakin panas akibat berkurangnya pohon dan banyaknya sampah. Mereka belajar menanam pohon, memilah sampah, dan menghemat energi demi bumi yang asri.",
-      cover: "/assets/books/cover-bumi-kepanasan.jpg",
-      pdf: "https://github.com/rejischandra27-ai/web-baca-vidio/releases/download/v1.0.0/buku-bumi-sedang-kepanasan.pdf"
-    }
-  ];
 
   const filteredBooks = activeFilter === "all"
     ? books

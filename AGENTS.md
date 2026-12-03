@@ -1,49 +1,42 @@
 # AGENTS.md - Kontrak Navigasi & Operasi Proyek
 
 ## 1. Identitas Proyek & Status Saat Ini
-- **Nama Proyek:** Echo Green (Web Cerita & Animasi Anak Ramah Lingkungan)
-- **Fase Saat Ini:** `BUILD` (7 Real Books, 14 Real Eco Videos & 7 Member Profiles Integrated)
-- **Tujuan:** Mengembangkan landing page interaktif bertema **Echo Green** dengan menu canonical: **Home**, **Buku**, **Vidio Animasi**, **Vidio Bercerita**, **Tentang Kami**. Dilengkapi profil 7 anggota kelompok / pendidik PAUD beserta etalase karya nyata:
-  1. *Evi Noviyah, S.Pd.* (Buku *Detektif Cilik Pemilah Sampah*, Animasi 2D & Praktik Kelas)
-  2. *Ana Tri Rahayu, S.Pd.* (Buku *Rara dan Bimo Sedih Karena Asap Pekat*, Animasi 3D & Gazebo)
-  3. *Wilda Widya Panji Buwani, S.Pd.* (Buku *Nail, Alifa, & Rahasia Pohon Jambu*, Animasi 3D & Mendongeng)
-  4. *Ria Oktari Pamungkas, S.Pd.* (Buku *Kali Kecil, Sahabat Besar*, Animasi Cerita & Mendongeng TK Islam Al Falah)
-  5. *Effi Tugiarti, S.Pd.* (Buku *Baim dan Rani Sedih Melihat Ikan Kecil*, Animasi 3D & Mendongeng)
-  6. *Hartati, S.Kom.* (Buku *Jejak Kaki Kiki di Tepi Pantai*, Animasi Musik & Mendongeng RA Ash-Shafa)
-  7. *Yanike Martinawaty, S.Pd.* (Buku *Bumi Sedang Kepanasan*, Animasi 3D Jaga Bumi Kita & Praktik Bercerita PAUD Ummi Greged - NIM 4862560113)
-  Serta galeri 14 video edukasi anak asli dari pengguna:
-  - **Vidio Animasi (7 Video):**
-    1. *Jaga Bumi Kita* (Karya Yanike Martinawaty, S.Pd, Animasi 3D 0:58)
-    2. *Ayo-Ayo Jaga Hutan (Rara dan Bimo)* (Karya Ana Tri Rahayu, S.Pd., Animasi 3D 1:32)
-    3. *Detektif Cilik Pemilah Sampah* (Karya Evi Noviyah, S.Pd., Animasi 2D 2:20)
-    4. *Kali Kecil Sahabat Besar* (Karya Ria Oktari Pamungkas, Animasi Cerita 2:05)
-    5. *Ikan Kecil Riang* (Karya Effi Tugiarti, S.Pd, Animasi 3D 1:11)
-    6. *Jaga Bumi* (Karya Wilda Widya Panji Buwani, Animasi 3D 1:37)
-    7. *Jangan Buang Sampah di Pantai* (Karya Hartati, Animasi Musik 1:55)
-  - **Vidio Bercerita (7 Video):**
-    1. *Mendongeng: Kali Kecil, Sahabat Besar* (Karya Ria Oktari Pamungkas, TK Islam Al Falah 10:08)
-    2. *Implementasi Detektif Cilik Pemilah Sampah* (Karya Evi Noviyah, Praktik Kelas 4:45)
-    3. *Mendongeng: Rara dan Bimo Sedih* (Karya Ana Tri Rahayu, S.Pd., Gazebo 8:16)
-    4. *Mendongeng Nail, Alifa, dan Rahasia Pohon Jambu* (Karya Ibu Wilda, TK Putra Pertiwi 12:58)
-    5. *Mendongeng Baim dan Rani Sedih Melihat Ikan Kecil* (Karya Effi Tugiarti, S.Pd, TK Islam 6:19)
-    6. *Mendongeng Jejak Kaki Kiki di Tepi Pantai* (Karya Hartati, RA Ash-Shafa 10:26)
-    7. *Bercerita & Bernyanyi: Bumi Sedang Kepanasan* (Karya Yanike Martinawaty, S.Pd., PAUD Ummi Greged 5:31)
-  Dilengkapi mockup tablet interaktif dan modal pemutar video dengan switcher playlist.
+- **Nama Proyek:** Echo Green (Web Cerita, Video Edukasi, & Dashboard CMS Ramah Lingkungan)
+- **Jenis Produk:** Website & Aplikasi CMS Ringan (Vite + React 18 + Tailwind CSS + Supabase)
+- **Fase Saat Ini:** `TEST` (Implementasi & verifikasi lokal lulus; menunggu pengisian kredensial Supabase dan otorisasi pengguna untuk `DEPLOY`)
 
 ## 2. Peta Dokumen & Tanggung Jawab Subjek
-- `docs/PLAN.md` : Rencana implementasi, urutan pengerjaan, dan spesifikasi buku & animasi.
-- `docs/DESIGN.md` : Panduan warna alam hijau segar, tipografi ramah anak, dan tata letak responsif.
+| Subjek | Dokumen Utama | Status |
+| --- | --- | --- |
+| Rencana fitur, tugas, & scope | [docs/PLAN.md](docs/PLAN.md) | `done` |
+| Panduan visual & tema hijau | `docs/DESIGN.md` (rujukan desain di komponen Tailwind) | `draft` |
+| Arsitektur sistem, Supabase, & alur data | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | `active` |
+| Keamanan, Auth, RLS, & privasi | [docs/SECURITY.md](docs/SECURITY.md) | `active` |
+| Panduan pengguna Dashboard (Dosen & Guru TK) | [docs/PANDUAN_DASHBOARD.md](docs/PANDUAN_DASHBOARD.md) | `active` |
+| Skema & seed database Supabase | [supabase/setup.sql](supabase/setup.sql) | `active` |
 
-## 3. Aturan Non-Negotiable
-- Menu wajib persis: `Home`, `Buku`, `Vidio Animasi`, `Vidio Bercerita`, `Tentang Kami`.
-- Visual bertema alam/lingkungan hijau (Eco Green).
-- Background menyatu bersih tanpa potongan gambar goyang.
-- Buku yang ditampilkan dan dapat dibaca adalah buku nyata dari pengguna di `public/assets/books/`.
-- Stack teknologi canonical: Vite + React 18 + Tailwind CSS + Framer Motion.
+## 3. Bacaan Wajib Sesuai Jenis Tugas
+- **Perubahan Tampilan / Copy / UI:** Baca `AGENTS.md` dan komponen terkait di `src/components/`.
+- **Perubahan Data / Integrasi Supabase / Upload PDF & Video:** Baca `docs/ARCHITECTURE.md` dan `supabase/setup.sql`.
+- **Perubahan Autentikasi / Hak Akses Dashboard:** Baca `docs/SECURITY.md`.
 
-## 4. Perintah Canonical
+## 4. Aturan Non-Negotiable
+- **Menu Navigasi Utama:** `Home`, `Buku`, `Video Animasi`, `Video Bercerita`, `Kontributor`, `Tentang Kami`. (Istilah resmi memakai **"Video"**, bukan "Vidio").
+- **Tema Visual:** Bernuansa alam hijau segar (Echo Green), ramah anak untuk halaman publik, serta minimalis, kontras jelas, dan ramah orang tua/guru TK untuk halaman `/dashboard`.
+- **Pembaca Buku:** Buku baru yang diunggah lewat Dashboard (PDF) harus otomatis dikonversi menjadi halaman gambar per lembar agar tetap dapat dibaca menggunakan efek flipbook (`page-flip`) di `StoryReaderModal.jsx`.
+- **Pengelolaan Konten:** Dashboard `/dashboard` mendukung Tambah, Ubah (Edit), dan Hapus untuk **Buku**, **Video**, dan **Kontributor**, dilengkapi **Panduan Penggunaan**.
+- **Keamanan Akses:** Pengunjung umum hanya dapat membaca konten; ubah/tambah/hapus wajib login via Supabase Auth (`authenticated`).
+- **Stack Teknologi Canonical:** Vite + React 18 + Tailwind CSS + Framer Motion + Supabase (`@supabase/supabase-js`) + `pdfjs-dist` + Vitest.
+
+## 5. Lifecycle & Verifikasi (Definition of Done)
+- Patuhi alur: `PLAN → ARCHITECTURE → BUILD → TEST → DEPLOY`.
+- Pekerjaan ini berstatus **Complex** (Auth, Supabase DB & Storage, PDF-to-image, CRUD lintas komponen).
+- Tidak ada klaim selesai (`DONE`) sebelum seluruh unit test (`npm test`) dan production build (`npm run build`) lulus setelah edit terakhir, serta hasil dicek di browser.
+- **Deploy Gate:** Tidak melakukan deploy produksi otomatis tanpa persetujuan eksplisit pengguna.
+
+## 6. Perintah Canonical
 - Install: `npm install`
-- Dev Server: `npm run dev` (Aktif di http://localhost:3000/)
-- Cloudflare Tunnel Demo: `https://cycles-stat-set-hold.trycloudflare.com` (Live & Publik)
-- Build: `npm run build` (Terverifikasi sukses, bundle siap produksi di `dist/`)
-- Preview: `npm run preview`
+- Dev Server: `npm run dev` (Aktif di `http://localhost:3000/`)
+- Unit Test: `npm test` (Vitest)
+- Build Produksi: `npm run build` (Output di `dist/`)
+- Preview Produksi: `npm run preview`

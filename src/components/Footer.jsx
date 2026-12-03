@@ -1,8 +1,20 @@
 import React from 'react';
-import { Leaf } from 'lucide-react';
+import { Leaf, Settings } from 'lucide-react';
 import { soundFx } from '../utils/sound';
 
-export default function Footer({ onOpenStoryModal, onOpenVideoModal, onSelectVideoCategory }) {
+export default function Footer({ onSelectVideoCategory, onNavigate, currentPath = '/' }) {
+  const handleSectionLink = (e, targetId, action) => {
+    e.preventDefault();
+    soundFx.playChime(520);
+    if (action) action();
+    if (currentPath !== '/' && onNavigate) {
+      onNavigate('/', targetId);
+      return;
+    }
+    const el = document.getElementById(targetId);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <footer className="relative pt-16 pb-12 px-6 bg-[#edf5ec] overflow-hidden text-center border-t border-[#d5ead3]">
       <div className="max-w-4xl mx-auto relative z-10 flex flex-col items-center">
@@ -11,7 +23,11 @@ export default function Footer({ onOpenStoryModal, onOpenVideoModal, onSelectVid
           className="flex flex-col items-center gap-2 cursor-pointer group"
           onClick={() => {
             soundFx.playChime(660);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (currentPath !== '/' && onNavigate) {
+              onNavigate('/', 'home');
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
           }}
         >
           <span className="p-2 rounded-2xl bg-[#2e7d32]/10 text-[#2e7d32] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
@@ -28,51 +44,80 @@ export default function Footer({ onOpenStoryModal, onOpenVideoModal, onSelectVid
           Petualangan Kecil. Dampak Besar Bagi Kelestarian Bumi.
         </p>
 
-        {/* EXACT MENU: Home, Buku, Vidio Animasi, Vidio Bercerita, Tentang Kami */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-sm text-[#1b4d24] font-semibold">
+        {/* MENU: Home, Buku, Video Animasi, Video Bercerita, Kontributor, Tentang Kami */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-5 sm:gap-7 text-sm text-[#1b4d24] font-semibold">
           <a
             href="#home"
             className="hover:text-[#2e7d32] transition-colors"
-            onClick={() => soundFx.playChime(520)}
+            onClick={(e) => handleSectionLink(e, 'home')}
           >
             Home
           </a>
           <a
             href="#buku"
-            onClick={() => {
+            onClick={(e) => {
               soundFx.playPageTurn();
+              handleSectionLink(e, 'buku');
             }}
             className="hover:text-[#2e7d32] transition-colors"
           >
             Buku
           </a>
           <a
-            href="#vidio"
-            onClick={() => {
-              soundFx.playChime(520);
-              if (onSelectVideoCategory) onSelectVideoCategory('animasi');
-            }}
+            href="#video"
+            onClick={(e) =>
+              handleSectionLink(e, 'video', () => {
+                if (onSelectVideoCategory) onSelectVideoCategory('animasi');
+              })
+            }
             className="hover:text-[#2e7d32] transition-colors"
           >
-            Vidio Animasi
+            Video Animasi
           </a>
           <a
-            href="#vidio"
-            onClick={() => {
-              soundFx.playChime(520);
-              if (onSelectVideoCategory) onSelectVideoCategory('bercerita');
+            href="#video"
+            onClick={(e) =>
+              handleSectionLink(e, 'video', () => {
+                if (onSelectVideoCategory) onSelectVideoCategory('bercerita');
+              })
+            }
+            className="hover:text-[#2e7d32] transition-colors"
+          >
+            Video Bercerita
+          </a>
+          <a
+            href="/kontributor"
+            onClick={(e) => {
+              e.preventDefault();
+              soundFx.playChime(540);
+              if (onNavigate) onNavigate('/kontributor');
             }}
             className="hover:text-[#2e7d32] transition-colors"
           >
-            Vidio Bercerita
+            Kontributor
           </a>
           <a
             href="#tentang"
             className="hover:text-[#2e7d32] transition-colors"
-            onClick={() => soundFx.playChime(520)}
+            onClick={(e) => handleSectionLink(e, 'tentang')}
           >
             Tentang Kami
           </a>
+        </div>
+
+        {/* TAUTAN DASHBOARD GURU */}
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playChime(580);
+              if (onNavigate) onNavigate('/dashboard');
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-[#2e7d32] text-[#1b4d24] hover:text-white border border-[#c8e6c9] text-xs font-semibold shadow-sm transition-all cursor-pointer"
+          >
+            <Settings size={14} />
+            <span>Dashboard Guru (Kelola Buku, Video & Kontributor)</span>
+          </button>
         </div>
 
         {/* ATTRIBUTION */}

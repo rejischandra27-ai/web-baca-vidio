@@ -3,8 +3,11 @@ import { motion } from 'framer-motion';
 import { Sparkles, Leaf, Heart, Users, BookOpen, Video, ArrowUpRight, GraduationCap } from 'lucide-react';
 import { soundFx } from '../utils/sound';
 import NightDevicesMockup from './NightDevicesMockup';
+import { useContent } from '../context/ContentContext';
 
-export default function NightSection({ onOpenStoryModal, onOpenVideoModal }) {
+export default function NightSection({ onOpenStoryModal, onOpenVideoModal, onNavigate }) {
+  const { books, videos, contributors } = useContent();
+
   // Fireflies and stars
   const fireflies = [
     { top: '15%', left: '8%', size: 4, delay: 0 },
@@ -17,100 +20,18 @@ export default function NightSection({ onOpenStoryModal, onOpenVideoModal }) {
     { top: '35%', left: '90%', size: 3.5, delay: 2.5 },
   ];
 
-  // 7 Anggota Tim Pendidik & Penulis Karya Nyata
-  const teamMembers = [
-    {
-      id: "evi",
-      nama: "Evi Noviyah, S.Pd.",
-      inisial: "EN",
-      role: "Praktisi PAUD & Kurikulum",
-      instansi: "Magister PAUD Univ. PancaSakti",
-      accent: "from-emerald-500 to-teal-700",
-      bukuJudul: "Detektif Cilik Pemilah Sampah",
-      bukuHal: "16 Halaman",
-      bookId: "detektif-sampah",
-      vidioJudul: "Animasi 2D & Praktik Kelas",
-      videoId: "animasi-detektif-sampah"
-    },
-    {
-      id: "ana",
-      nama: "Ana Tri Rahayu, S.Pd.",
-      inisial: "AT",
-      role: "Pendidik PAUD (15 Tahun Pengalaman)",
-      instansi: "Wisudawan Terbaik UMB 2025",
-      accent: "from-amber-500 to-emerald-700",
-      bukuJudul: "Rara dan Bimo Sedih Karena Asap Pekat",
-      bukuHal: "19 Halaman",
-      bookId: "rara-dan-bimo",
-      vidioJudul: "Animasi 3D Layang-Layang & Gazebo",
-      videoId: "animasi-rara-bimo"
-    },
-    {
-      id: "wilda",
-      nama: "Wilda Widya Panji Buwani, S.Pd.",
-      inisial: "WW",
-      role: "Kepala TK Putra Pertiwi",
-      instansi: "Ketua PKG Kec. Ciputat Timur",
-      accent: "from-teal-500 to-green-700",
-      bukuJudul: "Nail, Alifa, & Rahasia Pohon Jambu",
-      bukuHal: "16 Halaman",
-      bookId: "rahasia-pohon-jambu",
-      vidioJudul: "Animasi 3D Jaga Bumi & Mendongeng",
-      videoId: "jaga-bumi"
-    },
-    {
-      id: "ria",
-      nama: "Ria Oktari Pamungkas, S.Pd.",
-      inisial: "RO",
-      role: "Pendidik Anak Usia Dini",
-      instansi: "TK Islam Al Falah Jakarta Pusat",
-      accent: "from-cyan-500 to-emerald-700",
-      bukuJudul: "Kali Kecil, Sahabat Besar",
-      bukuHal: "15 Halaman",
-      bookId: "kali-kecil",
-      vidioJudul: "Animasi Cerita & Mendongeng B1",
-      videoId: "kali-kecil-animasi"
-    },
-    {
-      id: "effi",
-      nama: "Effi Tugiarti, S.Pd.",
-      inisial: "ET",
-      role: "Pendidik PAUD (7 Tahun Pengalaman)",
-      instansi: "Penggiat Edukasi Lingkungan Hidup",
-      accent: "from-blue-500 to-teal-700",
-      bukuJudul: "Baim dan Rani Sedih Melihat Ikan Kecil",
-      bukuHal: "19 Halaman",
-      bookId: "baim-dan-rani",
-      vidioJudul: "Animasi 3D Ikan Kecil & Mendongeng",
-      videoId: "ikan-kecil"
-    },
-    {
-      id: "hartati",
-      nama: "Hartati, S.Kom.",
-      inisial: "HT",
-      role: "Kepala Sekolah RA Ash-Shafa",
-      instansi: "Magister PAUD Univ. PancaSakti",
-      accent: "from-lime-500 to-emerald-700",
-      bukuJudul: "Jejak Kaki Kiki di Tepi Pantai",
-      bukuHal: "19 Halaman",
-      bookId: "jejak-kaki-kiki",
-      vidioJudul: "Animasi Musik Pantai & Dongeng Outdoor",
-      videoId: "pantai"
-    },
-    {
-      id: "yanike",
-      nama: "Yanike Martinawaty, S.Pd.",
-      inisial: "YM",
-      role: "Pendidik & Mahasiswa Magister PAUD",
-      instansi: "NIM: 4862560113",
-      accent: "from-emerald-400 to-green-600",
-      bukuJudul: "Bumi Sedang Kepanasan",
-      bukuHal: "14 Halaman",
-      bookId: "bumi-kepanasan",
-      vidioJudul: "Animasi 3D & Dongeng Kelas",
-      videoId: "bumi-kepanasan-bercerita"
-    }
-  ];
+  const teamMembers = contributors.map((member) => {
+    const linkedBook = books.find((b) => b.id === member.bookId);
+    const linkedVideo = videos.find((v) => v.id === member.videoId);
+    return {
+      ...member,
+      bukuJudul: linkedBook?.judul || member.bukuJudul || 'Koleksi Buku Echo Green',
+      bukuHal: linkedBook ? `${linkedBook.halaman || linkedBook.pages?.length || 1} Halaman` : (member.bukuHal || 'Digital'),
+      bookId: linkedBook?.id || member.bookId || books[0]?.id,
+      videoJudul: linkedVideo?.judul || member.videoJudul || member.vidioJudul || 'Video Edukasi Echo Green',
+      videoId: linkedVideo?.id || member.videoId || videos[0]?.id,
+    };
+  });
 
   const handleReadBook = (bookId) => {
     soundFx.playChime(660);
@@ -203,7 +124,7 @@ export default function NightSection({ onOpenStoryModal, onOpenVideoModal }) {
             </h2>
 
             <p className="mt-4 text-base sm:text-lg text-[#c8e6c9] font-normal max-w-md leading-relaxed">
-              Platform <b>Echo Green</b> mengusung misi literasi hijau tanpa kertas (<i>paperless</i>), menghadirkan 7 buku cerita digital dan 14 vidio edukasi bernilai ekologis karya pendidik PAUD.
+              Platform <b>Echo Green</b> mengusung misi literasi hijau tanpa kertas (<i>paperless</i>), menghadirkan {books.length} buku cerita digital dan {videos.length} video edukasi bernilai ekologis karya pendidik PAUD.
             </p>
 
             {/* 2 Pillars */}
@@ -270,8 +191,22 @@ export default function NightSection({ onOpenStoryModal, onOpenVideoModal }) {
             </h3>
 
             <p className="mt-3 text-sm sm:text-base text-[#c8e6c9] leading-relaxed">
-              Kolaborasi 7 pendidik anak usia dini yang berdedikasi menciptakan media literasi hijau ramah anak, lengkap dengan buku cerita dan vidio edukasi lingkungan hidup.
+              Kolaborasi {teamMembers.length} pendidik anak usia dini yang berdedikasi menciptakan media literasi hijau ramah anak, lengkap dengan buku cerita dan video edukasi lingkungan hidup.
             </p>
+
+            {onNavigate && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundFx.playChime(580);
+                  onNavigate('/kontributor');
+                }}
+                className="mt-4 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-[#c8e6c9] hover:text-white text-xs font-semibold border border-white/20 transition-all cursor-pointer"
+              >
+                <span>Buka Halaman Kontributor Lengkap</span>
+                <ArrowUpRight size={14} />
+              </button>
+            )}
           </motion.div>
 
           {/* 7 Members Responsive Grid Cards */}
@@ -332,22 +267,22 @@ export default function NightSection({ onOpenStoryModal, onOpenVideoModal }) {
                       </button>
                     </div>
 
-                    {/* 2. Vidio Karya */}
+                    {/* 2. Video Karya */}
                     <div className="bg-black/20 rounded-xl p-2.5 border border-white/10 hover:border-emerald-500/40 transition-colors">
                       <div className="flex items-center justify-between text-[11px] text-[#81c784] font-semibold mb-1">
                         <span className="flex items-center gap-1">
-                          <Video size={12} /> Vidio Edukasi
+                          <Video size={12} /> Video Edukasi
                         </span>
                         <span className="text-[10px] text-emerald-300 font-normal">HD</span>
                       </div>
                       <p className="text-white text-xs font-medium line-clamp-1 mb-2">
-                        {member.vidioJudul}
+                        {member.videoJudul}
                       </p>
                       <button
                         onClick={() => handleWatchVideo(member.videoId)}
                         className="w-full py-1.5 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer border border-white/15"
                       >
-                        <span>Tonton Vidio</span>
+                        <span>Tonton Video</span>
                         <ArrowUpRight size={12} />
                       </button>
                     </div>

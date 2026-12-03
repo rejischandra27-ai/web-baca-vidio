@@ -1,10 +1,12 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, PlayCircle, Leaf, Music, Sparkles, Check, ChevronDown } from 'lucide-react';
+import { X, Music, Check, ChevronDown } from 'lucide-react';
 import { soundFx } from '../utils/sound';
-import { videosData } from '../data/videosData';
+import { useContent } from '../context/ContentContext';
+import { detectVideoSource, normalizeVideoUrl } from '../utils/mediaHelpers';
 
-export default function VideoModal({ isOpen, onClose, initialVideoId = "pantai" }) {
+export default function VideoModal({ isOpen, onClose, initialVideoId = 'pantai' }) {
+  const { videos: videosData } = useContent();
   const [activeVideoId, setActiveVideoId] = useState(initialVideoId);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const videoRef = useRef(null);
@@ -16,16 +18,21 @@ export default function VideoModal({ isOpen, onClose, initialVideoId = "pantai" 
     }
   }, [initialVideoId, isOpen]);
 
-  const activeVideo = videosData.find(v => v.id === activeVideoId) || videosData[0];
+  const activeVideo = videosData.find((v) => v.id === activeVideoId) || videosData[0];
+
+  const activeSourceType = activeVideo
+    ? activeVideo.sourceType || detectVideoSource(activeVideo.src || '')
+    : 'mp4';
+  const isEmbedVideo = activeSourceType === 'youtube' || activeSourceType === 'gdrive';
 
   useEffect(() => {
-    if (isOpen && videoRef.current) {
+    if (isOpen && !isEmbedVideo && videoRef.current) {
       videoRef.current.currentTime = 0;
       videoRef.current.play().catch(() => {});
     }
-  }, [isOpen, activeVideoId]);
+  }, [isOpen, activeVideoId, isEmbedVideo]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !activeVideo) return null;
 
   const handleSelectVideo = (id) => {
     soundFx.playChime(600);
@@ -53,7 +60,7 @@ export default function VideoModal({ isOpen, onClose, initialVideoId = "pantai" 
               <span className="p-2 rounded-xl bg-[#2e7d32]/40 text-[#81c784] border border-[#81c784]/30 shrink-0">
                 <Music size={18} />
               </span>
-              
+
               <div className="truncate">
                 <div className="flex items-center gap-2">
                   <h4 className="font-storybook font-bold text-sm sm:text-base text-white truncate">
@@ -74,30 +81,38 @@ export default function VideoModal({ isOpen, onClose, initialVideoId = "pantai" 
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                   className="px-3 py-1.5 rounded-full bg-[#1b4332] hover:bg-[#2d6a4f] text-white text-xs font-semibold flex items-center gap-1.5 border border-[#81c784]/40 transition-all cursor-pointer shadow-sm"
                 >
-                  <span>Pilih Vidio ({videosData.findIndex(v => v.id === activeVideoId) + 1}/{videosData.length})</span>
-                  <ChevronDown size={14} className={`transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                  <span>
+                    Pilih Video ({Math.max(1, videosData.findIndex((v) => v.id === activeVideo.id) + 1)}/
+                    {videosData.length})
+                  </span>
+                  <ChevronDown
+                    size={14}
+                    className={`transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`}
+                  />
                 </button>
 
                 {isDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-1.5 w-64 sm:w-72 bg-[#0c2414] border border-[#81c784]/40 rounded-2xl shadow-2xl overflow-hidden z-30 p-1.5">
+                  <div className="absolute right-0 top-full mt-1.5 w-64 sm:w-72 bg-[#0c2414] border border-[#81c784]/40 rounded-2xl shadow-2xl overflow-y-auto max-h-72 z-30 p-1.5">
                     <div className="text-[10px] font-bold uppercase tracking-wider text-[#81c784] px-3 py-1.5 border-b border-white/10">
-                      Koleksi Vidio Edukasi ({videosData.length} Vidio)
+                      Koleksi Video Edukasi ({videosData.length} Video)
                     </div>
                     {videosData.map((v) => (
                       <button
                         key={v.id}
                         onClick={() => handleSelectVideo(v.id)}
                         className={`w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                          activeVideoId === v.id
+                          activeVideo.id === v.id
                             ? 'bg-[#2e7d32] text-white font-bold'
                             : 'text-[#c8e6c9] hover:bg-white/10'
                         }`}
                       >
                         <div className="truncate pr-2">
                           <p className="truncate font-medium">{v.judul}</p>
-                          <p className="text-[10px] opacity-75">{v.pembuat} • {v.durasi}</p>
+                          <p className="text-[10px] opacity-75">
+                            {v.pembuat} • {v.durasi}
+                          </p>
                         </div>
-                        {activeVideoId === v.id && <Check size={14} className="shrink-0 text-white" />}
+                        {activeVideo.id === v.id && <Check size={14} className="shrink-0 text-white" />}
                       </button>
                     ))}
                   </div>
@@ -110,7 +125,7 @@ export default function VideoModal({ isOpen, onClose, initialVideoId = "pantai" 
                   soundFx.playChime(440);
                   onClose();
                 }}
-                title="Tutup vidio"
+                title="Tutup video"
                 className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
               >
                 <X size={18} />
@@ -118,21 +133,32 @@ export default function VideoModal({ isOpen, onClose, initialVideoId = "pantai" 
             </div>
           </div>
 
-          {/* HTML5 VIDEO PLAYER */}
+          {/* VIDEO PLAYER (HTML5 MP4 OR YOUTUBE/GOOGLE DRIVE EMBED) */}
           <div className="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
-            <video
-              key={activeVideo.id}
-              ref={videoRef}
-              controls
-              autoPlay
-              playsInline
-              poster={activeVideo.poster}
-              className="w-full h-full object-contain"
-            >
-              <source src={activeVideo.localSrc} type="video/mp4" />
-              <source src={activeVideo.src} type="video/mp4" />
-              Browser Anda tidak mendukung pemutar video HTML5.
-            </video>
+            {isEmbedVideo ? (
+              <iframe
+                key={activeVideo.id}
+                src={normalizeVideoUrl(activeVideo.src)}
+                title={activeVideo.judul}
+                className="w-full h-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            ) : (
+              <video
+                key={activeVideo.id}
+                ref={videoRef}
+                controls
+                autoPlay
+                playsInline
+                poster={activeVideo.poster}
+                className="w-full h-full object-contain"
+              >
+                {activeVideo.localSrc && <source src={activeVideo.localSrc} type="video/mp4" />}
+                <source src={activeVideo.src} type="video/mp4" />
+                Browser Anda tidak mendukung pemutar video HTML5.
+              </video>
+            )}
           </div>
 
           {/* QUICK PLAYLIST SELECTOR FOOTER */}
@@ -144,7 +170,7 @@ export default function VideoModal({ isOpen, onClose, initialVideoId = "pantai" 
                   key={v.id}
                   onClick={() => handleSelectVideo(v.id)}
                   className={`px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition-all cursor-pointer ${
-                    activeVideoId === v.id
+                    activeVideo.id === v.id
                       ? 'bg-[#2e7d32] text-white font-bold shadow-sm'
                       : 'bg-white/10 text-[#c8e6c9] hover:bg-white/20'
                   }`}

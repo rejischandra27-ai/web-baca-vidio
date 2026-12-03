@@ -4,8 +4,10 @@ import { X, ChevronLeft, ChevronRight, BookOpen, Download, ChevronDown, Check } 
 import { PageFlip } from 'page-flip';
 import confetti from 'canvas-confetti';
 import { soundFx } from '../utils/sound';
+import { useContent } from '../context/ContentContext';
 
 export default function StoryReaderModal({ isOpen, onClose, initialBookId = "detektif-sampah" }) {
+  const { books } = useContent();
   const [selectedBookId, setSelectedBookId] = useState(initialBookId);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(16);
@@ -15,74 +17,18 @@ export default function StoryReaderModal({ isOpen, onClose, initialBookId = "det
   const wrapperRef = useRef(null);
   const pageFlipRef = useRef(null);
 
-  const booksData = {
-    "detektif-sampah": {
-      id: "detektif-sampah",
-      judul: "Detektif Cilik Pemilah Sampah",
-      penulis: "Evi Noviyah",
-      total: 16,
-      badge: "Pilah Sampah",
-      pdf: "https://github.com/rejischandra27-ai/web-baca-vidio/releases/download/v1.0.0/buku-detektif-pemilah-sampah.pdf",
-      pages: Array.from({ length: 16 }, (_, i) => `/assets/books/detektif-sampah/page_${i + 1}.jpg`)
-    },
-    "rara-dan-bimo": {
-      id: "rara-dan-bimo",
-      judul: "Rara dan Bimo Sedih Karena Asap Pekat",
-      penulis: "Ana Tri Rahayu, S.Pd.",
-      total: 19,
-      badge: "Hutan Lestari",
-      pdf: "https://github.com/rejischandra27-ai/web-baca-vidio/releases/download/v1.0.0/buku-rara-dan-bimo.pdf",
-      pages: Array.from({ length: 19 }, (_, i) => `/assets/books/rara-bimo/page_${i + 1}.jpg`)
-    },
-    "rahasia-pohon-jambu": {
-      id: "rahasia-pohon-jambu",
-      judul: "Nail, Alifa, dan Rahasia Pohon Jambu",
-      penulis: "Wilda Widya Panji Buwani",
-      total: 16,
-      badge: "Pohon Rindang",
-      pdf: "https://github.com/rejischandra27-ai/web-baca-vidio/releases/download/v1.0.0/buku-rahasia-pohon-jambu.pdf",
-      pages: Array.from({ length: 16 }, (_, i) => `/assets/books/rahasia-pohon-jambu/page_${i + 1}.jpg`)
-    },
-    "kali-kecil": {
-      id: "kali-kecil",
-      judul: "Kali Kecil, Sahabat Besar",
-      penulis: "Ria Oktari Pamungkas",
-      total: 15,
-      badge: "Sungai Bersih",
-      pdf: "https://github.com/rejischandra27-ai/web-baca-vidio/releases/download/v1.0.0/buku-kali-kecil.pdf",
-      pages: Array.from({ length: 15 }, (_, i) => `/assets/books/kali-kecil/page_${i + 1}.jpg`)
-    },
-    "baim-dan-rani": {
-      id: "baim-dan-rani",
-      judul: "Baim dan Rani",
-      subjudul: "Sedih Melihat Ikan Kecil yang Tidak Bisa Berenang karena Dikelilingi Sampah",
-      penulis: "Effi Tugiarti, S.Pd",
-      total: 19,
-      badge: "Sungai Bersih",
-      pdf: "/assets/books/buku-baim-dan-rani.pdf",
-      pages: Array.from({ length: 19 }, (_, i) => `/assets/books/baim-dan-rani/page_${i + 1}.jpg`)
-    },
-    "jejak-kaki-kiki": {
-      id: "jejak-kaki-kiki",
-      judul: "Jejak Kaki Kiki di Tepi Pantai",
-      subjudul: "Petualangan Kiki & Bimo Menjaga Laut Bersih",
-      penulis: "Hartati",
-      total: 19,
-      badge: "Pantai Bersih",
-      pdf: "/assets/books/buku-jejak-kaki-kiki.pdf",
-      pages: Array.from({ length: 19 }, (_, i) => `/assets/books/jejak-kaki-kiki/page_${i + 1}.jpg`)
-    },
-    "bumi-kepanasan": {
-      id: "bumi-kepanasan",
-      judul: "Bumi Sedang Kepanasan",
-      subjudul: "Kisah Lala & Bimo Menjaga Suhu Bumi Tetap Sejuk",
-      penulis: "Yanike Martinawaty, S.Pd",
-      total: 14,
-      badge: "Bumi Sejuk",
-      pdf: "https://github.com/rejischandra27-ai/web-baca-vidio/releases/download/v1.0.0/buku-bumi-sedang-kepanasan.pdf",
-      pages: Array.from({ length: 14 }, (_, i) => `/assets/books/bumi-kepanasan/page_${i + 1}.jpg`)
-    }
-  };
+  const booksData = React.useMemo(() => {
+    const map = {};
+    books.forEach((b) => {
+      map[b.id] = {
+        ...b,
+        total: (b.pages && b.pages.length) || b.total || b.halaman || 1,
+      };
+    });
+    return map;
+  }, [books]);
+
+  const fallbackBook = books[0];
 
   useEffect(() => {
     if (initialBookId && booksData[initialBookId]) {
@@ -116,7 +62,8 @@ export default function StoryReaderModal({ isOpen, onClose, initialBookId = "det
     bookEl.className = 'stf__parent';
     wrapperRef.current.appendChild(bookEl);
 
-    const currentBook = booksData[selectedBookId] || booksData["detektif-sampah"];
+    const currentBook = booksData[selectedBookId] || fallbackBook;
+    if (!currentBook || !currentBook.pages || currentBook.pages.length === 0) return;
     setTotalPages(currentBook.total);
 
     // Responsive size calculation
@@ -232,7 +179,8 @@ export default function StoryReaderModal({ isOpen, onClose, initialBookId = "det
 
   if (!isOpen) return null;
 
-  const currentBook = booksData[selectedBookId] || booksData["detektif-sampah"];
+  const currentBook = booksData[selectedBookId] || fallbackBook;
+  if (!currentBook) return null;
 
   return (
     <AnimatePresence>

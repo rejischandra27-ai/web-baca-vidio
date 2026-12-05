@@ -37,10 +37,9 @@ Agar seluruh penambahan, perubahan, dan penghapusan Buku, Video, dan Kontributor
 1. Klik tab **Kelola Buku** di bagian atas Dashboard.
 2. Klik tombol **+ Tambah Buku Baru**.
 3. Isi **Judul Buku**, **Nama Penulis / Ibu Guru**, **Tema Cerita**, **Usia Anak**, dan **Cerita Singkat**.
-4. Pada kotak **Upload File PDF Buku**, pilih 1 file `.pdf` cerita anak dari laptop atau HP.
-5. *(Opsional)* Pilih gambar sampul (*cover*). Jika dikosongkan, sistem otomatis memakai halaman ke-1 dari PDF sebagai sampul.
-6. Klik **Simpan Buku Sekarang**.
-7. Tunggu proses otomatis memotong setiap halaman PDF menjadi gambar per lembar hingga selesai. Setelah tersimpan, buku baru langsung muncul di halaman utama dan **langsung bisa dibaca per lembar (*flipbook*)**.
+4. Pada kotak **Upload File PDF Buku**, pilih 1 file `.pdf` cerita anak dari laptop atau HP. Halaman ke-1 dari PDF otomatis dijadikan sampul (*cover*) buku.
+5. Klik **Simpan Buku Sekarang**.
+6. Tunggu proses otomatis memotong setiap halaman PDF menjadi gambar per lembar hingga selesai. Setelah tersimpan, buku baru langsung muncul di halaman utama dan **langsung bisa dibaca per lembar (*flipbook*)**.
 
 ### B. Mengedit (Mengubah) Buku
 1. Pada tab **Kelola Buku**, cari buku yang ingin diubah (bisa pakai kotak pencarian).

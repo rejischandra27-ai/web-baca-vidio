@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Plus,
   Pencil,
@@ -6,12 +6,11 @@ import {
   BookOpen,
   Upload,
   FileText,
-  Image as ImageIcon,
   ArrowLeft,
   Search,
   Loader2,
 } from 'lucide-react';
-import { renderPdfToPageImages } from '../../utils/pdfConverter';
+import { renderPdfCoverPreview, renderPdfToPageImages } from '../../utils/pdfConverter';
 import { slugifyId, validateBookPayload } from '../../utils/mediaHelpers';
 import { uploadMediaFile, saveBookRecord, deleteBookRecord } from '../../services/cmsService';
 import DeleteConfirmModal from './DeleteConfirmModal';
@@ -45,25 +44,40 @@ export default function BookManager({ books, onRefresh, onNotify }) {
   const [editingBook, setEditingBook] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [pdfFile, setPdfFile] = useState(null);
-  const [coverFile, setCoverFile] = useState(null);
   const [coverPreview, setCoverPreview] = useState('');
+  const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+  const previewSeqRef = useRef(0);
+  const blobUrlRef = useRef('');
   const [isSaving, setIsSaving] = useState(false);
   const [progressText, setProgressText] = useState('');
   const [formError, setFormError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const revokeBlobPreview = () => {
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current);
+      blobUrlRef.current = '';
+    }
+  };
+
+  useEffect(() => () => revokeBlobPreview(), []);
+
   const openCreateForm = () => {
+    revokeBlobPreview();
+    previewSeqRef.current += 1;
     setEditingBook({ isNew: true });
     setForm({ ...EMPTY_FORM, sortOrder: books.length + 1 });
     setPdfFile(null);
-    setCoverFile(null);
     setCoverPreview('');
+    setIsPreviewLoading(false);
     setFormError('');
     setProgressText('');
   };
 
   const openEditForm = (book) => {
+    revokeBlobPreview();
+    previewSeqRef.current += 1;
     setEditingBook({ isNew: false, id: book.id });
     setForm({
       id: book.id,
@@ -80,24 +94,55 @@ export default function BookManager({ books, onRefresh, onNotify }) {
       sortOrder: book.sortOrder || 100,
     });
     setPdfFile(null);
-    setCoverFile(null);
     setCoverPreview(book.cover || '');
+    setIsPreviewLoading(false);
     setFormError('');
     setProgressText('');
   };
 
   const handleCloseForm = () => {
     if (isSaving) return;
+    revokeBlobPreview();
+    previewSeqRef.current += 1;
     setEditingBook(null);
+    setIsPreviewLoading(false);
     setFormError('');
     setProgressText('');
   };
 
-  const handleCoverChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setCoverFile(file);
-    setCoverPreview(URL.createObjectURL(file));
+  const handlePdfChange = async (e) => {
+    const file = e.target.files?.[0] || null;
+    const seq = previewSeqRef.current + 1;
+    previewSeqRef.current = seq;
+    setPdfFile(file);
+    setFormError('');
+
+    if (!file) {
+      revokeBlobPreview();
+      setCoverPreview(editingBook?.isNew ? '' : form.cover || '');
+      setIsPreviewLoading(false);
+      return;
+    }
+
+    setIsPreviewLoading(true);
+    try {
+      const nextPreviewUrl = await renderPdfCoverPreview(file);
+      if (previewSeqRef.current !== seq) {
+        URL.revokeObjectURL(nextPreviewUrl);
+        return;
+      }
+      revokeBlobPreview();
+      blobUrlRef.current = nextPreviewUrl;
+      setCoverPreview(nextPreviewUrl);
+    } catch {
+      if (previewSeqRef.current === seq) {
+        setFormError('File PDF tidak dapat dibaca. Pastikan file PDF tidak rusak atau terkunci.');
+      }
+    } finally {
+      if (previewSeqRef.current === seq) {
+        setIsPreviewLoading(false);
+      }
+    }
   };
 
   const handleThemeSelect = (category) => {
@@ -149,14 +194,9 @@ export default function BookManager({ books, onRefresh, onNotify }) {
           nextPdf = await uploadMediaFile(`books/${bookId}/pdf`, pdfFile, pdfFile.name);
         }
 
-        if (!coverFile && !nextCover && uploadedPages.length > 0) {
+        if (uploadedPages.length > 0) {
           nextCover = uploadedPages[0];
         }
-      }
-
-      if (coverFile) {
-        setProgressText('Mengunggah gambar sampul buku...');
-        nextCover = await uploadMediaFile(`books/${bookId}/cover`, coverFile, coverFile.name);
       }
 
       const payload = {
@@ -220,7 +260,7 @@ export default function BookManager({ books, onRefresh, onNotify }) {
               {editingBook.isNew ? 'Tambah Buku Cerita Baru' : 'Ubah Data Buku'}
             </h2>
             <p className="text-sm text-[#406349] mt-1">
-              Isi keterangan buku lalu unggah file PDF. Halaman akan otomatis terpotong per lembar.
+              Isi keterangan buku lalu unggah 1 file PDF. Halaman ke-1 otomatis jadi sampul dan tiap lembar siap dibaca.
             </p>
           </div>
           <button
@@ -325,61 +365,53 @@ export default function BookManager({ books, onRefresh, onNotify }) {
             />
           </div>
 
-          {/* FILE UPLOAD BOXES */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <label className="block p-5 rounded-2xl border-2 border-dashed border-[#81c784] bg-[#f4f9f4] hover:bg-[#eaf5ea] transition-colors cursor-pointer">
-              <div className="flex items-center gap-3 text-[#1b5e20] font-bold text-base mb-1">
-                <FileText size={22} />
-                <span>
-                  {editingBook.isNew ? 'Upload File PDF Buku *' : 'Ganti File PDF (Opsional)'}
-                </span>
-              </div>
-              <p className="text-sm text-[#406349] mb-3">
-                {editingBook.isNew
-                  ? 'Pilih 1 file PDF. Halaman akan otomatis diubah agar bisa dibolak-balik per lembar.'
-                  : `Saat ini ada ${form.pages.length} halaman. Biarkan kosong jika tidak ingin mengganti isi buku.`}
-              </p>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#c8e6c9] text-sm font-semibold text-[#2e7d32]">
-                <Upload size={16} />
-                <span>{pdfFile ? pdfFile.name : 'Pilih File PDF dari Perangkat'}</span>
-              </div>
-              <input
-                type="file"
-                accept="application/pdf"
-                onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
-                className="hidden"
-              />
-            </label>
-
-            <label className="block p-5 rounded-2xl border-2 border-dashed border-[#c8e6c9] bg-[#f9fcf9] hover:bg-[#f1f6f1] transition-colors cursor-pointer">
-              <div className="flex items-center gap-3 text-[#1b5e20] font-bold text-base mb-1">
-                <ImageIcon size={22} />
-                <span>Gambar Sampul / Cover (Opsional)</span>
-              </div>
-              <p className="text-sm text-[#406349] mb-3">
-                Jika tidak memilih gambar sampul, halaman 1 dari PDF otomatis dipakai sebagai sampul.
-              </p>
-              <div className="flex items-center gap-3">
-                {coverPreview && (
-                  <img
-                    src={coverPreview}
-                    alt="Preview cover"
-                    className="w-16 h-12 object-cover rounded-lg border border-[#c8e6c9]"
-                  />
-                )}
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#c8e6c9] text-sm font-semibold text-[#2e7d32]">
+          {/* FILE UPLOAD BOX (1x UPLOAD PDF -> HALAMAN 1 OTOMATIS JADI SAMPUL) */}
+          <label className="block p-5 sm:p-6 rounded-2xl border-2 border-dashed border-[#81c784] bg-[#f4f9f4] hover:bg-[#eaf5ea] transition-colors cursor-pointer">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-2 flex-1">
+                <div className="flex items-center gap-3 text-[#1b5e20] font-bold text-base">
+                  <FileText size={22} />
+                  <span>
+                    {editingBook.isNew ? 'Upload File PDF Buku *' : 'Ganti File PDF (Opsional)'}
+                  </span>
+                </div>
+                <p className="text-sm text-[#406349] leading-relaxed">
+                  {editingBook.isNew
+                    ? 'Cukup unggah 1 file PDF. Halaman ke-1 otomatis dijadikan gambar sampul, dan semua halaman langsung disiapkan untuk dibaca per lembar.'
+                    : `Saat ini ada ${form.pages.length} halaman. Biarkan kosong jika tidak mengganti isi buku. Jika mengunggah PDF baru, halaman ke-1 otomatis menjadi sampul baru.`}
+                </p>
+                <div className="pt-1 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#c8e6c9] text-sm font-semibold text-[#2e7d32] shadow-sm">
                   <Upload size={16} />
-                  <span>{coverFile ? coverFile.name : 'Pilih Gambar JPG/PNG'}</span>
+                  <span>{pdfFile ? pdfFile.name : 'Pilih File PDF dari Perangkat'}</span>
                 </div>
               </div>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleCoverChange}
-                className="hidden"
-              />
-            </label>
-          </div>
+
+              {(coverPreview || isPreviewLoading) && (
+                <div className="flex sm:flex-col items-center gap-2.5 shrink-0 bg-white p-2.5 rounded-2xl border border-[#c8e6c9] shadow-sm">
+                  {isPreviewLoading ? (
+                    <div className="w-20 h-24 rounded-xl bg-[#f4f9f4] flex items-center justify-center text-[#2e7d32]">
+                      <Loader2 size={22} className="animate-spin" />
+                    </div>
+                  ) : (
+                    <img
+                      src={coverPreview}
+                      alt="Preview sampul dari halaman 1 PDF"
+                      className="w-20 h-24 object-cover rounded-xl border border-[#e0efe0]"
+                    />
+                  )}
+                  <span className="text-[11px] font-bold text-[#1b5e20] text-center">
+                    {pdfFile ? 'Sampul (Hal. 1 PDF)' : 'Sampul Saat Ini'}
+                  </span>
+                </div>
+              )}
+            </div>
+            <input
+              type="file"
+              accept="application/pdf"
+              onChange={handlePdfChange}
+              className="hidden"
+            />
+          </label>
 
           {progressText && (
             <div className="p-4 rounded-2xl bg-[#e8f5e9] border border-[#81c784] flex items-center gap-3 text-[#1b5e20] font-semibold text-base">

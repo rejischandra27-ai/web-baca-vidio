@@ -49,8 +49,8 @@ export default function GuidePanel() {
               <li>Klik tab <b>Kelola Buku</b> di bagian atas.</li>
               <li>Tekan tombol hijau <b>+ Tambah Buku Baru</b>.</li>
               <li>Isi <b>Judul Buku</b>, <b>Nama Penulis</b>, pilih <b>Tema</b>, dan tulis cerita singkat.</li>
-              <li>Pada kotak <b>Upload File PDF Buku</b>, pilih file <code>.pdf</code> buku cerita dari HP/laptop.</li>
-              <li>(Opsional) Pilih gambar sampul. Jika kosong, halaman 1 PDF otomatis jadi sampul.</li>
+              <li>Pada kotak <b>Upload File PDF Buku</b>, pilih 1 file <code>.pdf</code> buku cerita dari HP/laptop.</li>
+              <li>Halaman ke-1 dari PDF otomatis dijadikan gambar sampul (cover) buku.</li>
               <li>Tekan <b>Simpan Buku Sekarang</b> dan tunggu proses memotong halaman per lembar selesai.</li>
             </ol>
           </div>

@@ -238,6 +238,21 @@ values
     'https://github.com/rejischandra27-ai/web-baca-vidio/releases/download/v1.0.0/buku-bumi-sedang-kepanasan.pdf',
     '["/assets/books/bumi-kepanasan/page_1.jpg","/assets/books/bumi-kepanasan/page_2.jpg","/assets/books/bumi-kepanasan/page_3.jpg","/assets/books/bumi-kepanasan/page_4.jpg","/assets/books/bumi-kepanasan/page_5.jpg","/assets/books/bumi-kepanasan/page_6.jpg","/assets/books/bumi-kepanasan/page_7.jpg","/assets/books/bumi-kepanasan/page_8.jpg","/assets/books/bumi-kepanasan/page_9.jpg","/assets/books/bumi-kepanasan/page_10.jpg","/assets/books/bumi-kepanasan/page_11.jpg","/assets/books/bumi-kepanasan/page_12.jpg","/assets/books/bumi-kepanasan/page_13.jpg","/assets/books/bumi-kepanasan/page_14.jpg"]'::jsonb,
     7
+  ),
+  (
+    'sahabat-bumi',
+    'Sahabat Bumi: Tujuh Cerita, Sejuta Kebaikan',
+    'Antologi Cerita Anak Ramah Lingkungan',
+    '7 Pena Sahabat Bumi',
+    'Semua Usia',
+    92,
+    'Antologi Alam',
+    'bumi',
+    'Antologi tujuh kisah kepedulian terhadap bumi, pohon, sampah, kali, sungai, pantai, hutan, dan udara bersih karya tujuh penulis PAUD.',
+    '/assets/books/cover-sahabat-bumi.jpg',
+    '/assets/books/sahabat-bumi/buku-sahabat-bumi.pdf',
+    (select jsonb_agg('/assets/books/sahabat-bumi/page_' || i || '.jpg') from generate_series(1, 92) as i),
+    8
   )
 on conflict (id) do nothing;
 

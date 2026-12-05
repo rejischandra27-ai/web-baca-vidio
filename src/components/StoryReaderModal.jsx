@@ -254,15 +254,17 @@ export default function StoryReaderModal({ isOpen, onClose, initialBookId = "det
 
             {/* RIGHT CONTROLS: DOWNLOAD, PAGE COUNTER, CLOSE BUTTON */}
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-              <a
-                href={currentBook.pdf}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-white/80 hover:bg-white text-[#2e7d32] transition-colors shadow-sm"
-                title="Buka atau Unduh Berkas PDF Asli"
-              >
-                <Download size={13} /> Unduh PDF
-              </a>
+              {currentBook.pdf && (
+                <a
+                  href={currentBook.pdf}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-white/80 hover:bg-white text-[#2e7d32] transition-colors shadow-sm"
+                  title="Buka atau Unduh Berkas PDF Asli"
+                >
+                  <Download size={13} /> Unduh PDF
+                </a>
+              )}
 
               <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#c8e6c9] text-[#0e2b17]">
                 {currentPage + 1} / {totalPages}
@@ -311,21 +313,35 @@ export default function StoryReaderModal({ isOpen, onClose, initialBookId = "det
               <ChevronLeft size={16} /> Sebelumnya
             </button>
 
-            {/* QUICK PAGE JUMP DOTS / INDICATORS */}
-            <div className="flex items-center gap-1 overflow-x-auto max-w-[160px] sm:max-w-md py-1 px-2">
-              {Array.from({ length: totalPages }).map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleJumpToPage(idx)}
-                  className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                    currentPage === idx
-                      ? 'w-7 bg-[#2e7d32]'
-                      : 'w-2 bg-[#c8e6c9] hover:bg-[#81c784]'
-                  }`}
-                  title={`Ke Halaman ${idx + 1}`}
+            {/* QUICK PAGE JUMP DOTS / SLIDER FOR LONG BOOKS */}
+            {totalPages > 24 ? (
+              <div className="flex items-center gap-2.5 flex-1 max-w-[170px] sm:max-w-xs mx-2">
+                <input
+                  type="range"
+                  min={0}
+                  max={totalPages - 1}
+                  value={currentPage}
+                  onChange={(e) => handleJumpToPage(Number(e.target.value))}
+                  aria-label="Lompat ke halaman buku"
+                  className="w-full accent-[#2e7d32] cursor-pointer"
                 />
-              ))}
-            </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 overflow-x-auto max-w-[160px] sm:max-w-md py-1 px-2">
+                {Array.from({ length: totalPages }).map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => handleJumpToPage(idx)}
+                    className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                      currentPage === idx
+                        ? 'w-7 bg-[#2e7d32]'
+                        : 'w-2 bg-[#c8e6c9] hover:bg-[#81c784]'
+                    }`}
+                    title={`Ke Halaman ${idx + 1}`}
+                  />
+                ))}
+              </div>
+            )}
 
             {/* NEXT BUTTON */}
             <button

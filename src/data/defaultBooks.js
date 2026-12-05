@@ -139,4 +139,24 @@ export const defaultBooks = [
     pages: Array.from({ length: 14 }, (_, i) => `/assets/books/bumi-kepanasan/page_${i + 1}.jpg`),
     sortOrder: 7,
   },
+  {
+    id: "sahabat-bumi",
+    judul: "Sahabat Bumi: Tujuh Cerita, Sejuta Kebaikan",
+    subjudul: "Antologi Cerita Anak Ramah Lingkungan",
+    penulis: "7 Pena Sahabat Bumi",
+    usia: "Semua Usia",
+    halaman: 92,
+    badge: "Antologi Alam",
+    category: "bumi",
+    deskripsi:
+      "Antologi tujuh kisah kepedulian terhadap bumi, pohon, sampah, kali, sungai, pantai, hutan, dan udara bersih karya tujuh penulis PAUD.",
+    sinopsis:
+      "Sahabat Bumi mengajak anak-anak menelusuri tujuh kisah kepedulian lingkungan: Bumi Sedang Kepanasan, Nail & Alifa dengan Pohon Jambu, Detektif Cilik Pemilah Sampah, Kali Kecil Sahabat Besar, Baim dan Rani, Jejak Kaki Kiki di Tepi Pantai, serta Rara dan Bimo.",
+    pillTheme: "Antologi 7 Cerita Sahabat Bumi",
+    cta: "Baca Antologi Sahabat Bumi",
+    cover: "/assets/books/cover-sahabat-bumi.jpg",
+    pdf: "/assets/books/sahabat-bumi/buku-sahabat-bumi.pdf",
+    pages: Array.from({ length: 92 }, (_, i) => `/assets/books/sahabat-bumi/page_${i + 1}.jpg`),
+    sortOrder: 8,
+  },
 ];

@@ -40,12 +40,17 @@ export function ContentProvider({ children }) {
         setContributors(defaultContributors);
         setNeedsSeed(true);
       } else {
+        const anthologyDefault = defaultBooks.find((b) => b.id === 'sahabat-bumi');
+        const mergedBooks =
+          anthologyDefault && !data.books.some((b) => b.id === anthologyDefault.id)
+            ? [...data.books, anthologyDefault]
+            : data.books;
         const mergedContributors = data.contributors.map((item) => {
           if (item.fotoUrl) return item;
           const fallback = defaultContributors.find((d) => d.id === item.id);
           return fallback?.fotoUrl ? { ...item, fotoUrl: fallback.fotoUrl } : item;
         });
-        setBooks(data.books);
+        setBooks(mergedBooks);
         setVideos(data.videos);
         setContributors(mergedContributors);
         setNeedsSeed(false);

@@ -246,15 +246,17 @@ export default function MeadowSection({ onSelectBook }) {
                   <span>Baca Flipbook 3D</span>
                 </button>
 
-                <a
-                  href={book.pdf}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-[#81c784] hover:text-white transition-colors py-1"
-                >
-                  <Download size={12} />
-                  <span>Unduh PDF Asli</span>
-                </a>
+                {book.pdf && (
+                  <a
+                    href={book.pdf}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-[#81c784] hover:text-white transition-colors py-1"
+                  >
+                    <Download size={12} />
+                    <span>Unduh PDF Asli</span>
+                  </a>
+                )}
               </div>
             </motion.div>
           ))}

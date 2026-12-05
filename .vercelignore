@@ -1,0 +1,29 @@
+# Dependencies & build outputs (built remotely on Vercel)
+node_modules
+dist
+dist-ssr
+
+# Version control, local env, & scripts
+.git
+.vercel
+.env
+.env.*
+*.local
+*.log
+*.py
+homepage.html
+
+# Heavy PDFs (served via GitHub Releases CDN)
+public/assets/books/*.pdf
+
+# Heavy Videos (served via GitHub Releases CDN)
+public/assets/videos/implementasi-detektif-sampah.mp4
+public/assets/videos/mendongeng-rara-dan-bimo.mp4
+public/assets/videos/mendongeng-rahasia-pohon-jambu.mp4
+public/assets/videos/mendongeng-baim-dan-rani.mp4
+public/assets/videos/mendongeng-jejak-kaki-kiki.mp4
+public/assets/videos/animasi-detektif-sampah.mp4
+public/assets/videos/animasi-jaga-bumi-kita.mp4
+public/assets/videos/mendongeng-kali-kecil.mp4
+public/assets/videos/animasi-rara-dan-bimo.mp4
+public/assets/videos/bercerita-bumi-sedang-kepanasan.mp4

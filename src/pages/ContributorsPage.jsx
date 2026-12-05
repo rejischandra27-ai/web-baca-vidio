@@ -119,57 +119,68 @@ export default function ContributorsPage({ onOpenStoryModal, onOpenVideoModal, o
         </div>
 
         {/* CONTRIBUTORS GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           {filteredContributors.map((person, idx) => (
             <motion.article
               key={person.id}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, delay: idx * 0.04 }}
-              className="bg-white rounded-3xl p-6 border border-[#d5ead3] shadow-sm hover:shadow-lg hover:border-[#81c784] transition-all flex flex-col justify-between"
+              className="group bg-white rounded-3xl overflow-hidden border border-[#d5ead3] shadow-sm hover:shadow-xl hover:border-[#81c784] transition-all flex flex-col justify-between"
             >
               <div>
-                {/* AVATAR & IDENTITY */}
-                <div className="flex items-start gap-4 mb-4">
+                {/* LARGE PORTRAIT HEADER */}
+                <div className="relative w-full h-72 sm:h-80 overflow-hidden bg-[#edf6ed]">
                   {person.fotoUrl ? (
-                    <img
-                      src={person.fotoUrl}
-                      alt={person.nama}
-                      className="w-16 h-16 rounded-2xl object-cover object-top border-2 border-[#c8e6c9] shrink-0"
-                    />
+                    <>
+                      <img
+                        src={person.fotoUrl}
+                        alt={person.nama}
+                        className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0e2b17]/65 via-[#0e2b17]/20 to-transparent pointer-events-none" />
+                    </>
                   ) : (
                     <div
-                      className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${person.accent || 'from-emerald-500 to-teal-700'} text-white font-bold flex items-center justify-center text-xl shrink-0 shadow-md`}
+                      className={`w-full h-full bg-gradient-to-br ${person.accent || 'from-emerald-500 to-teal-700'} flex flex-col items-center justify-center relative`}
                     >
-                      {person.inisial}
+                      <div className="w-24 h-24 rounded-3xl bg-white/20 backdrop-blur-sm border border-white/30 text-white font-storybook font-bold flex items-center justify-center text-4xl shadow-lg">
+                        {person.inisial}
+                      </div>
+                      <span className="mt-3 text-xs font-semibold tracking-wide text-white/85">
+                        Pendidik &amp; Kreator Echo Green
+                      </span>
                     </div>
                   )}
 
-                  <div className="min-w-0">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#e8f5e9] text-[#2e7d32] mb-1.5">
-                      <CheckCircle2 size={11} /> {person.peranKarya}
-                    </span>
-                    <h2 className="font-storybook text-xl font-bold text-[#0e2b17] leading-snug">
-                      {person.nama}
-                    </h2>
-                    <p className="text-sm text-[#2e7d32] font-semibold mt-0.5">{person.role}</p>
-                  </div>
+                  <span className="absolute bottom-3.5 left-4 inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-white/95 text-[#1b5e20] shadow-sm">
+                    <CheckCircle2 size={13} className="text-[#2e7d32]" />
+                    {person.peranKarya}
+                  </span>
                 </div>
 
-                {person.instansi && (
-                  <div className="flex items-center gap-2 text-xs text-[#335e3d] bg-[#f4f9f4] px-3 py-2 rounded-xl border border-[#e0efe0] mb-4">
-                    <GraduationCap size={15} className="text-[#2e7d32] shrink-0" />
-                    <span>{person.instansi}</span>
-                  </div>
-                )}
+                {/* IDENTITY & BIO */}
+                <div className="p-6 pb-0">
+                  <h2 className="font-storybook text-2xl font-bold text-[#0e2b17] leading-snug">
+                    {person.nama}
+                  </h2>
+                  <p className="text-sm text-[#2e7d32] font-semibold mt-1">{person.role}</p>
 
-                {person.bio && (
-                  <p className="text-sm text-[#406349] leading-relaxed mb-5">{person.bio}</p>
-                )}
+                  {person.instansi && (
+                    <div className="mt-3.5 flex items-center gap-2 text-xs text-[#335e3d] bg-[#f4f9f4] px-3.5 py-2.5 rounded-xl border border-[#e0efe0]">
+                      <GraduationCap size={15} className="text-[#2e7d32] shrink-0" />
+                      <span>{person.instansi}</span>
+                    </div>
+                  )}
+
+                  {person.bio && (
+                    <p className="mt-4 text-sm text-[#406349] leading-relaxed">{person.bio}</p>
+                  )}
+                </div>
               </div>
 
               {/* WORKS LIST: BOOKS & VIDEOS */}
-              <div className="pt-4 border-t border-[#e8f2e8] space-y-3">
+              <div className="p-6 pt-5 mt-5 border-t border-[#e8f2e8] space-y-3">
                 {person.personBooks.length > 0 && (
                   <div>
                     <div className="flex items-center gap-1.5 text-xs font-bold text-[#1b4d24] mb-1.5">

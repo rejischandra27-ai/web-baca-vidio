@@ -219,41 +219,47 @@ export default function NightSection({ onOpenStoryModal, onOpenVideoModal, onNav
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: idx * 0.05 }}
                 whileHover={{ y: -4 }}
-                className="rounded-2xl p-5 bg-white/[0.08] hover:bg-white/[0.13] border border-white/15 hover:border-[#81c784]/50 backdrop-blur-md shadow-xl transition-all duration-300 flex flex-col justify-between group"
+                className="rounded-2xl overflow-hidden bg-white/[0.08] hover:bg-white/[0.13] border border-white/15 hover:border-[#81c784]/50 backdrop-blur-md shadow-xl transition-all duration-300 flex flex-col justify-between group"
               >
-                {/* Header: Avatar Initial & Member Info */}
+                {/* Top Large Portrait / Monogram Showcase */}
                 <div>
-                  <div className="flex items-start gap-3 mb-3.5">
+                  <div className="relative w-full h-52 overflow-hidden bg-black/25">
                     {member.fotoUrl ? (
-                      <img
-                        src={member.fotoUrl}
-                        alt={member.nama}
-                        className="w-12 h-12 rounded-xl object-cover object-top shrink-0 shadow-md border border-white/25 group-hover:scale-105 transition-transform"
-                      />
+                      <>
+                        <img
+                          src={member.fotoUrl}
+                          alt={member.nama}
+                          className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0d2818]/80 to-transparent pointer-events-none" />
+                      </>
                     ) : (
-                      <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${member.accent} text-white font-bold flex items-center justify-center text-base shrink-0 shadow-md border border-white/20 group-hover:scale-105 transition-transform`}>
-                        {member.inisial}
+                      <div className={`w-full h-full bg-gradient-to-br ${member.accent} flex items-center justify-center relative`}>
+                        <div className="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 text-white font-bold flex items-center justify-center text-2xl shadow-lg group-hover:scale-105 transition-transform">
+                          {member.inisial}
+                        </div>
                       </div>
                     )}
+                  </div>
 
-                    <div className="overflow-hidden">
+                  <div className="p-5 pb-0">
+                    <div className="mb-3">
                       <h4 className="font-bold text-base text-white group-hover:text-[#a5d6a7] transition-colors leading-tight">
                         {member.nama}
                       </h4>
-                      <p className="text-xs text-[#a5d6a7] font-medium mt-0.5 leading-snug">
+                      <p className="text-xs text-[#a5d6a7] font-medium mt-1 leading-snug">
                         {member.role}
                       </p>
                     </div>
-                  </div>
 
-                  {/* Institution Badge */}
-                  <div className="flex items-center gap-1.5 text-[11px] text-white/70 mb-4 bg-black/25 px-2.5 py-1 rounded-lg border border-white/10">
-                    <GraduationCap size={13} className="text-[#81c784] shrink-0" />
-                    <span className="truncate">{member.instansi}</span>
-                  </div>
+                    {/* Institution Badge */}
+                    <div className="flex items-center gap-1.5 text-[11px] text-white/70 mb-4 bg-black/25 px-2.5 py-1.5 rounded-lg border border-white/10">
+                      <GraduationCap size={13} className="text-[#81c784] shrink-0" />
+                      <span className="truncate">{member.instansi}</span>
+                    </div>
 
-                  {/* Karya Section Divider */}
-                  <div className="pt-3 border-t border-white/10 space-y-2.5 text-xs">
+                    {/* Karya Section Divider */}
+                    <div className="pt-3 border-t border-white/10 space-y-2.5 text-xs">
                     
                     {/* 1. Buku Karya */}
                     <div className="bg-black/20 rounded-xl p-2.5 border border-white/10 hover:border-emerald-500/40 transition-colors">
@@ -295,11 +301,12 @@ export default function NightSection({ onOpenStoryModal, onOpenVideoModal, onNav
                       </button>
                     </div>
 
+                    </div>
                   </div>
                 </div>
 
                 {/* Footer status inside card */}
-                <div className="mt-4 pt-2.5 border-t border-white/10 flex items-center justify-between text-[10px] text-white/60">
+                <div className="px-5 pb-4 mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[10px] text-white/60">
                   <span>Kontributor Nyata</span>
                   <span className="text-[#81c784] font-medium">✓ Terverifikasi</span>
                 </div>

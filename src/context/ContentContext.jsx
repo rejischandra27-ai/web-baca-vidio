@@ -5,6 +5,16 @@ import { defaultContributors } from '../data/defaultContributors';
 import { isSupabaseConfigured } from '../lib/supabaseClient';
 import { fetchAllContent } from '../services/cmsService';
 
+const LEGACY_PLACEHOLDER_BIOS = new Set([
+  'Mengembangkan media pembelajaran memilah sampah melalui kisah interaktif Detektif Cilik Pemilah Sampah dan praktik kelas.',
+  'Menulis cerita Rara dan Bimo serta membawakan lagu animasi dan kegiatan mendongeng tentang pentingnya menjaga hutan dan udara bersih.',
+  'Menghadirkan cerita Nail, Alifa, dan Rahasia Pohon Jambu serta video animasi dan mendongeng menjaga keasrian lingkungan sekolah.',
+  'Berkarya melalui cerita Kali Kecil, Sahabat Besar dan praktik mendongeng di kelas untuk menumbuhkan kepedulian anak terhadap sungai bersih.',
+  'Menulis kisah Baim dan Rani serta menciptakan lagu animasi Ikan Kecil Riang untuk mengajak anak mencintai satwa dan kebersihan sungai.',
+  'Mengajak anak menjaga laut bebas plastik lewat buku Jejak Kaki Kiki di Tepi Pantai, lagu animasi pantai, dan mendongeng di alam terbuka.',
+  'Menciptakan buku Bumi Sedang Kepanasan, animasi 3D Jaga Bumi Kita, serta praktik bercerita dan bernyanyi bersama anak PAUD.',
+]);
+
 const ContentContext = createContext(null);
 
 export function ContentProvider({ children }) {
@@ -46,9 +56,16 @@ export function ContentProvider({ children }) {
             ? [...data.books, anthologyDefault]
             : data.books;
         const mergedContributors = data.contributors.map((item) => {
-          if (item.fotoUrl) return item;
           const fallback = defaultContributors.find((d) => d.id === item.id);
-          return fallback?.fotoUrl ? { ...item, fotoUrl: fallback.fotoUrl } : item;
+          if (!fallback) return item;
+          const useFallbackProfile = !item.bio || LEGACY_PLACEHOLDER_BIOS.has(item.bio);
+          return {
+            ...item,
+            fotoUrl: item.fotoUrl || fallback.fotoUrl || '',
+            bio: useFallbackProfile ? fallback.bio : item.bio,
+            instansi: useFallbackProfile ? fallback.instansi : item.instansi,
+            role: useFallbackProfile ? fallback.role : item.role,
+          };
         });
         setBooks(mergedBooks);
         setVideos(data.videos);

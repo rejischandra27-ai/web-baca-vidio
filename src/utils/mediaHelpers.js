@@ -109,6 +109,32 @@ export function validateVideoPayload(video = {}) {
   };
 }
 
+export function matchesCreatorName(sourceName = '', creatorName = '') {
+  const cleanCreator = String(creatorName)
+    .toLowerCase()
+    .replace(/,.*$/, '')
+    .replace(/^(ibu|bapak|karya)\s+/i, '')
+    .trim();
+  if (!cleanCreator) return false;
+  const firstTwoWords = cleanCreator.split(/\s+/).slice(0, 2).join(' ');
+  return String(sourceName).toLowerCase().includes(firstTwoWords);
+}
+
+export function enrichContributorWithWorks(person = {}, books = [], videos = []) {
+  const personBooks = books.filter(
+    (b) => b.id === person.bookId || matchesCreatorName(b.penulis, person.nama)
+  );
+  const personVideos = videos.filter(
+    (v) => v.id === person.videoId || matchesCreatorName(v.pembuat, person.nama)
+  );
+
+  return {
+    ...person,
+    personBooks,
+    personVideos,
+  };
+}
+
 export function validateContributorPayload(contributor = {}) {
   const errors = [];
   if (!String(contributor.nama || '').trim()) {

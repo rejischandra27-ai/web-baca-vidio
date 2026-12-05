@@ -2,9 +2,6 @@ import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
   Users,
-  BookOpen,
-  Video,
-  GraduationCap,
   ArrowLeft,
   ArrowUpRight,
   Sparkles,
@@ -12,38 +9,18 @@ import {
 } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
 import { soundFx } from '../utils/sound';
-
-function matchesCreatorName(sourceName = '', creatorName = '') {
-  const cleanCreator = creatorName
-    .toLowerCase()
-    .replace(/,.*$/, '')
-    .replace(/^(ibu|bapak|karya)\s+/i, '')
-    .trim();
-  if (!cleanCreator) return false;
-  const firstTwoWords = cleanCreator.split(/\s+/).slice(0, 2).join(' ');
-  return sourceName.toLowerCase().includes(firstTwoWords);
-}
+import { enrichContributorWithWorks } from '../utils/mediaHelpers';
+import ContributorDetailModal from '../components/ContributorDetailModal';
 
 export default function ContributorsPage({ onOpenStoryModal, onOpenVideoModal, onNavigate }) {
   const { contributors, books, videos } = useContent();
   const [filterPeran, setFilterPeran] = useState('all');
+  const [selectedPerson, setSelectedPerson] = useState(null);
 
-  const enrichedContributors = useMemo(() => {
-    return contributors.map((person) => {
-      const personBooks = books.filter(
-        (b) => b.id === person.bookId || matchesCreatorName(b.penulis, person.nama)
-      );
-      const personVideos = videos.filter(
-        (v) => v.id === person.videoId || matchesCreatorName(v.pembuat, person.nama)
-      );
-
-      return {
-        ...person,
-        personBooks,
-        personVideos,
-      };
-    });
-  }, [contributors, books, videos]);
+  const enrichedContributors = useMemo(
+    () => contributors.map((person) => enrichContributorWithWorks(person, books, videos)),
+    [contributors, books, videos]
+  );
 
   const filteredContributors = enrichedContributors.filter((person) => {
     if (filterPeran === 'buku') {
@@ -118,18 +95,32 @@ export default function ContributorsPage({ onOpenStoryModal, onOpenVideoModal, o
           </div>
         </div>
 
-        {/* CONTRIBUTORS GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-          {filteredContributors.map((person, idx) => (
-            <motion.article
-              key={person.id}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: idx * 0.04 }}
-              className="group bg-white rounded-3xl overflow-hidden border border-[#d5ead3] shadow-sm hover:shadow-xl hover:border-[#81c784] transition-all flex flex-col justify-between"
-            >
-              <div>
-                {/* LARGE PORTRAIT HEADER */}
+        {/* CONTRIBUTORS GRID (COMPACT PORTRAIT CARDS) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredContributors.map((person, idx) => {
+            const totalWorks = person.personBooks.length + person.personVideos.length;
+            return (
+              <motion.article
+                key={person.id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: idx * 0.04 }}
+                onClick={() => {
+                  soundFx.playChime(580);
+                  setSelectedPerson(person);
+                }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    soundFx.playChime(580);
+                    setSelectedPerson(person);
+                  }
+                }}
+                className="group bg-white rounded-3xl overflow-hidden border border-[#d5ead3] shadow-sm hover:shadow-xl hover:border-[#81c784] transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2e7d32]"
+              >
+                {/* LARGE CLICKABLE PORTRAIT */}
                 <div className="relative w-full h-72 sm:h-80 overflow-hidden bg-[#edf6ed]">
                   {person.fotoUrl ? (
                     <>
@@ -138,13 +129,13 @@ export default function ContributorsPage({ onOpenStoryModal, onOpenVideoModal, o
                         alt={person.nama}
                         className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0e2b17]/65 via-[#0e2b17]/20 to-transparent pointer-events-none" />
+                      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0e2b17]/70 via-[#0e2b17]/20 to-transparent pointer-events-none" />
                     </>
                   ) : (
                     <div
                       className={`w-full h-full bg-gradient-to-br ${person.accent || 'from-emerald-500 to-teal-700'} flex flex-col items-center justify-center relative`}
                     >
-                      <div className="w-24 h-24 rounded-3xl bg-white/20 backdrop-blur-sm border border-white/30 text-white font-storybook font-bold flex items-center justify-center text-4xl shadow-lg">
+                      <div className="w-24 h-24 rounded-3xl bg-white/20 backdrop-blur-sm border border-white/30 text-white font-storybook font-bold flex items-center justify-center text-4xl shadow-lg group-hover:scale-105 transition-transform">
                         {person.inisial}
                       </div>
                       <span className="mt-3 text-xs font-semibold tracking-wide text-white/85">
@@ -157,88 +148,42 @@ export default function ContributorsPage({ onOpenStoryModal, onOpenVideoModal, o
                     <CheckCircle2 size={13} className="text-[#2e7d32]" />
                     {person.peranKarya}
                   </span>
+
+                  <span className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-black/45 text-white backdrop-blur-sm opacity-90 group-hover:bg-[#2e7d32] transition-colors">
+                    <span>Detail</span>
+                    <ArrowUpRight size={12} />
+                  </span>
                 </div>
 
-                {/* IDENTITY & BIO */}
-                <div className="p-6 pb-0">
-                  <h2 className="font-storybook text-2xl font-bold text-[#0e2b17] leading-snug">
-                    {person.nama}
-                  </h2>
-                  <p className="text-sm text-[#2e7d32] font-semibold mt-1">{person.role}</p>
+                {/* COMPACT FOOTER */}
+                <div className="p-5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="font-storybook text-xl font-bold text-[#0e2b17] leading-snug truncate">
+                      {person.nama}
+                    </h2>
+                    <p className="text-sm text-[#2e7d32] font-semibold mt-0.5 truncate">
+                      {person.role}
+                    </p>
+                  </div>
 
-                  {person.instansi && (
-                    <div className="mt-3.5 flex items-center gap-2 text-xs text-[#335e3d] bg-[#f4f9f4] px-3.5 py-2.5 rounded-xl border border-[#e0efe0]">
-                      <GraduationCap size={15} className="text-[#2e7d32] shrink-0" />
-                      <span>{person.instansi}</span>
-                    </div>
-                  )}
-
-                  {person.bio && (
-                    <p className="mt-4 text-sm text-[#406349] leading-relaxed">{person.bio}</p>
+                  {totalWorks > 0 && (
+                    <span className="shrink-0 px-3 py-1.5 rounded-xl bg-[#f4f9f4] border border-[#d5ead3] text-xs font-bold text-[#1b5e20]">
+                      {totalWorks} Karya
+                    </span>
                   )}
                 </div>
-              </div>
-
-              {/* WORKS LIST: BOOKS & VIDEOS */}
-              <div className="p-6 pt-5 mt-5 border-t border-[#e8f2e8] space-y-3">
-                {person.personBooks.length > 0 && (
-                  <div>
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#1b4d24] mb-1.5">
-                      <BookOpen size={14} className="text-[#2e7d32]" />
-                      <span>Karya Buku ({person.personBooks.length})</span>
-                    </div>
-                    <div className="space-y-1.5">
-                      {person.personBooks.map((book) => (
-                        <button
-                          key={book.id}
-                          type="button"
-                          onClick={() => {
-                            soundFx.playPageTurn();
-                            onOpenStoryModal(book.id);
-                          }}
-                          className="w-full text-left px-3 py-2 rounded-xl bg-[#f4f9f4] hover:bg-[#e8f5e9] border border-[#d5ead3] text-xs font-semibold text-[#0e2b17] flex items-center justify-between gap-2 transition-colors cursor-pointer"
-                        >
-                          <span className="truncate">{book.judul}</span>
-                          <span className="inline-flex items-center gap-1 text-[#2e7d32] shrink-0">
-                            Baca <ArrowUpRight size={13} />
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {person.personVideos.length > 0 && (
-                  <div>
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#1b4d24] mb-1.5">
-                      <Video size={14} className="text-[#2e7d32]" />
-                      <span>Karya Video ({person.personVideos.length})</span>
-                    </div>
-                    <div className="space-y-1.5">
-                      {person.personVideos.map((video) => (
-                        <button
-                          key={video.id}
-                          type="button"
-                          onClick={() => {
-                            soundFx.playChime(650);
-                            onOpenVideoModal(video.id);
-                          }}
-                          className="w-full text-left px-3 py-2 rounded-xl bg-[#f4f9f4] hover:bg-[#e8f5e9] border border-[#d5ead3] text-xs font-semibold text-[#0e2b17] flex items-center justify-between gap-2 transition-colors cursor-pointer"
-                        >
-                          <span className="truncate">{video.judul}</span>
-                          <span className="inline-flex items-center gap-1 text-[#2e7d32] shrink-0">
-                            Tonton <ArrowUpRight size={13} />
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </motion.article>
-          ))}
+              </motion.article>
+            );
+          })}
         </div>
       </div>
+
+      <ContributorDetailModal
+        person={selectedPerson}
+        onClose={() => setSelectedPerson(null)}
+        onOpenStoryModal={onOpenStoryModal}
+        onOpenVideoModal={onOpenVideoModal}
+      />
     </div>
   );
 }

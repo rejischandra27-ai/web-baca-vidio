@@ -1,12 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Leaf, Heart, Users, BookOpen, Video, ArrowUpRight, GraduationCap } from 'lucide-react';
+import { Sparkles, Leaf, Heart, Users, ArrowUpRight } from 'lucide-react';
 import { soundFx } from '../utils/sound';
 import NightDevicesMockup from './NightDevicesMockup';
 import { useContent } from '../context/ContentContext';
+import { enrichContributorWithWorks } from '../utils/mediaHelpers';
+import ContributorDetailModal from './ContributorDetailModal';
 
 export default function NightSection({ onOpenStoryModal, onOpenVideoModal, onNavigate }) {
   const { books, videos, contributors } = useContent();
+  const [selectedMember, setSelectedMember] = useState(null);
 
   // Fireflies and stars
   const fireflies = [
@@ -20,29 +23,7 @@ export default function NightSection({ onOpenStoryModal, onOpenVideoModal, onNav
     { top: '35%', left: '90%', size: 3.5, delay: 2.5 },
   ];
 
-  const teamMembers = contributors.map((member) => {
-    const linkedBook = books.find((b) => b.id === member.bookId);
-    const linkedVideo = videos.find((v) => v.id === member.videoId);
-    return {
-      ...member,
-      bukuJudul: linkedBook?.judul || member.bukuJudul || 'Koleksi Buku Echo Green',
-      bukuHal: linkedBook ? `${linkedBook.halaman || linkedBook.pages?.length || 1} Halaman` : (member.bukuHal || 'Digital'),
-      bookId: linkedBook?.id || member.bookId || books[0]?.id,
-      videoJudul: linkedVideo?.judul || member.videoJudul || member.vidioJudul || 'Video Edukasi Echo Green',
-      videoId: linkedVideo?.id || member.videoId || videos[0]?.id,
-    };
-  });
-
-  const handleReadBook = (bookId) => {
-    soundFx.playChime(660);
-    soundFx.playPageTurn();
-    if (onOpenStoryModal) onOpenStoryModal(bookId);
-  };
-
-  const handleWatchVideo = (videoId) => {
-    soundFx.playChime(700);
-    if (onOpenVideoModal) onOpenVideoModal(videoId);
-  };
+  const teamMembers = contributors.map((member) => enrichContributorWithWorks(member, books, videos));
 
   return (
     <section
@@ -209,7 +190,7 @@ export default function NightSection({ onOpenStoryModal, onOpenVideoModal, onNav
             )}
           </motion.div>
 
-          {/* 7 Members Responsive Grid Cards */}
+          {/* 7 Members Responsive Compact Portrait Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {teamMembers.map((member, idx) => (
               <motion.div
@@ -219,100 +200,71 @@ export default function NightSection({ onOpenStoryModal, onOpenVideoModal, onNav
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: idx * 0.05 }}
                 whileHover={{ y: -4 }}
-                className="rounded-2xl overflow-hidden bg-white/[0.08] hover:bg-white/[0.13] border border-white/15 hover:border-[#81c784]/50 backdrop-blur-md shadow-xl transition-all duration-300 flex flex-col justify-between group"
+                onClick={() => {
+                  soundFx.playChime(580);
+                  setSelectedMember(member);
+                }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    soundFx.playChime(580);
+                    setSelectedMember(member);
+                  }
+                }}
+                className="rounded-2xl overflow-hidden bg-white/[0.08] hover:bg-white/[0.13] border border-white/15 hover:border-[#81c784]/50 backdrop-blur-md shadow-xl transition-all duration-300 flex flex-col justify-between group cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#81c784]"
               >
                 {/* Top Large Portrait / Monogram Showcase */}
-                <div>
-                  <div className="relative w-full h-52 overflow-hidden bg-black/25">
-                    {member.fotoUrl ? (
-                      <>
-                        <img
-                          src={member.fotoUrl}
-                          alt={member.nama}
-                          className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                        />
-                        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0d2818]/80 to-transparent pointer-events-none" />
-                      </>
-                    ) : (
-                      <div className={`w-full h-full bg-gradient-to-br ${member.accent} flex items-center justify-center relative`}>
-                        <div className="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 text-white font-bold flex items-center justify-center text-2xl shadow-lg group-hover:scale-105 transition-transform">
-                          {member.inisial}
-                        </div>
+                <div className="relative w-full h-56 overflow-hidden bg-black/25">
+                  {member.fotoUrl ? (
+                    <>
+                      <img
+                        src={member.fotoUrl}
+                        alt={member.nama}
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0d2818]/85 to-transparent pointer-events-none" />
+                    </>
+                  ) : (
+                    <div className={`w-full h-full bg-gradient-to-br ${member.accent} flex items-center justify-center relative`}>
+                      <div className="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 text-white font-bold flex items-center justify-center text-2xl shadow-lg group-hover:scale-105 transition-transform">
+                        {member.inisial}
                       </div>
-                    )}
-                  </div>
-
-                  <div className="p-5 pb-0">
-                    <div className="mb-3">
-                      <h4 className="font-bold text-base text-white group-hover:text-[#a5d6a7] transition-colors leading-tight">
-                        {member.nama}
-                      </h4>
-                      <p className="text-xs text-[#a5d6a7] font-medium mt-1 leading-snug">
-                        {member.role}
-                      </p>
                     </div>
+                  )}
 
-                    {/* Institution Badge */}
-                    <div className="flex items-center gap-1.5 text-[11px] text-white/70 mb-4 bg-black/25 px-2.5 py-1.5 rounded-lg border border-white/10">
-                      <GraduationCap size={13} className="text-[#81c784] shrink-0" />
-                      <span className="truncate">{member.instansi}</span>
-                    </div>
-
-                    {/* Karya Section Divider */}
-                    <div className="pt-3 border-t border-white/10 space-y-2.5 text-xs">
-                    
-                    {/* 1. Buku Karya */}
-                    <div className="bg-black/20 rounded-xl p-2.5 border border-white/10 hover:border-emerald-500/40 transition-colors">
-                      <div className="flex items-center justify-between text-[11px] text-[#81c784] font-semibold mb-1">
-                        <span className="flex items-center gap-1">
-                          <BookOpen size={12} /> Buku Cerita
-                        </span>
-                        <span className="text-[10px] text-white/60 font-normal">{member.bukuHal}</span>
-                      </div>
-                      <p className="text-white text-xs font-medium line-clamp-1 mb-2">
-                        {member.bukuJudul}
-                      </p>
-                      <button
-                        onClick={() => handleReadBook(member.bookId)}
-                        className="w-full py-1.5 px-3 rounded-lg bg-[#2e7d32]/50 hover:bg-[#2e7d32] text-white text-[11px] font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer border border-[#81c784]/30"
-                      >
-                        <span>Baca Buku</span>
-                        <ArrowUpRight size={12} />
-                      </button>
-                    </div>
-
-                    {/* 2. Video Karya */}
-                    <div className="bg-black/20 rounded-xl p-2.5 border border-white/10 hover:border-emerald-500/40 transition-colors">
-                      <div className="flex items-center justify-between text-[11px] text-[#81c784] font-semibold mb-1">
-                        <span className="flex items-center gap-1">
-                          <Video size={12} /> Video Edukasi
-                        </span>
-                        <span className="text-[10px] text-emerald-300 font-normal">HD</span>
-                      </div>
-                      <p className="text-white text-xs font-medium line-clamp-1 mb-2">
-                        {member.videoJudul}
-                      </p>
-                      <button
-                        onClick={() => handleWatchVideo(member.videoId)}
-                        className="w-full py-1.5 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer border border-white/15"
-                      >
-                        <span>Tonton Video</span>
-                        <ArrowUpRight size={12} />
-                      </button>
-                    </div>
-
-                    </div>
-                  </div>
+                  <span className="absolute top-3 right-3 inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full bg-black/45 text-white backdrop-blur-sm group-hover:bg-[#2e7d32] transition-colors">
+                    <span>Detail</span>
+                    <ArrowUpRight size={11} />
+                  </span>
                 </div>
 
-                {/* Footer status inside card */}
-                <div className="px-5 pb-4 mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[10px] text-white/60">
-                  <span>Kontributor Nyata</span>
-                  <span className="text-[#81c784] font-medium">✓ Terverifikasi</span>
+                {/* Compact Card Info */}
+                <div className="p-4">
+                  <h4 className="font-bold text-base text-white group-hover:text-[#a5d6a7] transition-colors leading-tight truncate">
+                    {member.nama}
+                  </h4>
+                  <p className="text-xs text-[#a5d6a7] font-medium mt-1 leading-snug truncate">
+                    {member.role}
+                  </p>
+                  <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] text-white/70">
+                    <span>Klik foto untuk detail</span>
+                    <span className="text-[#81c784] font-semibold">
+                      {member.personBooks.length + member.personVideos.length} Karya
+                    </span>
+                  </div>
                 </div>
               </motion.div>
             ))}
           </div>
+
+          <ContributorDetailModal
+            person={selectedMember}
+            onClose={() => setSelectedMember(null)}
+            onOpenStoryModal={onOpenStoryModal}
+            onOpenVideoModal={onOpenVideoModal}
+          />
 
         </div>
 

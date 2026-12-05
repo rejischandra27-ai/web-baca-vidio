@@ -7,6 +7,7 @@ import {
   validateVideoPayload,
   validateContributorPayload,
   getInitials,
+  enrichContributorWithWorks,
 } from './mediaHelpers';
 
 describe('mediaHelpers', () => {
@@ -81,5 +82,18 @@ describe('mediaHelpers', () => {
     expect(validateContributorPayload({ nama: 'Evi Noviyah, S.Pd.', role: 'Guru TK' }).valid).toBe(true);
     expect(getInitials('Evi Noviyah, S.Pd.')).toBe('EN');
     expect(getInitials('Hartati')).toBe('HA');
+  });
+
+  it('menghubungkan kontributor dengan buku dan video karyanya berdasarkan ID atau nama', () => {
+    const enriched = enrichContributorWithWorks(
+      { id: 'evi', nama: 'Evi Noviyah, S.Pd.', bookId: 'detektif-sampah', videoId: 'animasi-detektif-sampah' },
+      [{ id: 'detektif-sampah', judul: 'Detektif Cilik', penulis: 'Evi Noviyah' }],
+      [
+        { id: 'animasi-detektif-sampah', judul: 'Animasi', pembuat: 'Karya Evi Noviyah, S.Pd.' },
+        { id: 'detektif', judul: 'Implementasi', pembuat: 'Karya Evi Noviyah' },
+      ]
+    );
+    expect(enriched.personBooks).toHaveLength(1);
+    expect(enriched.personVideos).toHaveLength(2);
   });
 });

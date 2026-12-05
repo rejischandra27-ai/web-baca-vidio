@@ -135,7 +135,7 @@ export default function ContributorsPage({ onOpenStoryModal, onOpenVideoModal, o
                     <img
                       src={person.fotoUrl}
                       alt={person.nama}
-                      className="w-16 h-16 rounded-2xl object-cover border-2 border-[#c8e6c9] shrink-0"
+                      className="w-16 h-16 rounded-2xl object-cover object-top border-2 border-[#c8e6c9] shrink-0"
                     />
                   ) : (
                     <div

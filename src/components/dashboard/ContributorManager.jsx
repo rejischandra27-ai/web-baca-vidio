@@ -288,7 +288,7 @@ export default function ContributorManager({ contributors, books, videos, onRefr
                 <img
                   src={photoPreview}
                   alt="Preview profil"
-                  className="w-14 h-14 object-cover rounded-xl border border-[#c8e6c9]"
+                  className="w-14 h-14 object-cover object-top rounded-xl border border-[#c8e6c9]"
                 />
               )}
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#c8e6c9] text-sm font-semibold text-[#2e7d32]">
@@ -371,7 +371,7 @@ export default function ContributorManager({ contributors, books, videos, onRefr
                   <img
                     src={person.fotoUrl}
                     alt={person.nama}
-                    className="w-16 h-16 rounded-2xl object-cover border border-[#c8e6c9] shrink-0"
+                    className="w-16 h-16 rounded-2xl object-cover object-top border border-[#c8e6c9] shrink-0"
                   />
                 ) : (
                   <div

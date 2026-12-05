@@ -224,9 +224,17 @@ export default function NightSection({ onOpenStoryModal, onOpenVideoModal, onNav
                 {/* Header: Avatar Initial & Member Info */}
                 <div>
                   <div className="flex items-start gap-3 mb-3.5">
-                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${member.accent} text-white font-bold flex items-center justify-center text-base shrink-0 shadow-md border border-white/20 group-hover:scale-105 transition-transform`}>
-                      {member.inisial}
-                    </div>
+                    {member.fotoUrl ? (
+                      <img
+                        src={member.fotoUrl}
+                        alt={member.nama}
+                        className="w-12 h-12 rounded-xl object-cover object-top shrink-0 shadow-md border border-white/25 group-hover:scale-105 transition-transform"
+                      />
+                    ) : (
+                      <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${member.accent} text-white font-bold flex items-center justify-center text-base shrink-0 shadow-md border border-white/20 group-hover:scale-105 transition-transform`}>
+                        {member.inisial}
+                      </div>
+                    )}
 
                     <div className="overflow-hidden">
                       <h4 className="font-bold text-base text-white group-hover:text-[#a5d6a7] transition-colors leading-tight">

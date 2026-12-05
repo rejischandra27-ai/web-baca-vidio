@@ -40,9 +40,14 @@ export function ContentProvider({ children }) {
         setContributors(defaultContributors);
         setNeedsSeed(true);
       } else {
+        const mergedContributors = data.contributors.map((item) => {
+          if (item.fotoUrl) return item;
+          const fallback = defaultContributors.find((d) => d.id === item.id);
+          return fallback?.fotoUrl ? { ...item, fotoUrl: fallback.fotoUrl } : item;
+        });
         setBooks(data.books);
         setVideos(data.videos);
-        setContributors(data.contributors);
+        setContributors(mergedContributors);
         setNeedsSeed(false);
       }
       setIsOnlineMode(true);

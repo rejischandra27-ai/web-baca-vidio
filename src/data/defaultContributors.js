@@ -111,4 +111,18 @@ export const defaultContributors = [
     videoJudul: "Animasi 3D & Dongeng Kelas",
     sortOrder: 7,
   },
+  {
+    id: "dr-ajat",
+    nama: "Dr. Ajat, S.H., M.Pd.",
+    inisial: "AW",
+    role: "Adjat Wiratma • Dosen Pascasarjana",
+    instansi: "Universitas Panca Sakti Bekasi • IG: @kangadjatwiratma",
+    peranKarya: "Dosen Pengampu & Pembina",
+    bio: "Dr. Ajat, S.H., M.Pd. (sering dikenal sebagai Adjat Wiratma) adalah dosen tetap di lingkungan Pascasarjana Universitas Panca Sakti Bekasi (sejak Desember 2022), khususnya terkait bidang Manajemen Pendidikan dan Pendidikan Anak Usia Dini (PAUD). Bidang keahlian & riset: Manajemen Pendidikan, PAUD, Kebijakan Publik, Literasi Media, serta Komunikasi Sains / Media Pembelajaran Digital. Akademik: Mengampu mata kuliah terkait Media Pembelajaran Digital di program Magister PAUD serta mengajar di jenjang pendidikan Universitas Panca Sakti Bekasi (termasuk kelas PAUD). Media, komunikasi & kebijakan: Berpengalaman sebagai praktisi dan konsultan media/komunikasi (termasuk pernah berkarier di dunia penyiaran berita/MNC News dan aktif menulis opini serta mengelola konten komunikasi). Pengabdian & organisasi: Tenaga ahli/analis kebijakan publik, pengurus organisasi profesi/sosial (seperti Masyarakat Transportasi Indonesia dan kegiatan pendidikan/sosial seperti Sekolah Darurat Kartini). Instagram: @kangadjatwiratma.",
+    accent: "from-emerald-700 to-slate-800",
+    fotoUrl: "/assets/contributors/dr-ajat-silhouette.svg",
+    bookId: "",
+    videoId: "",
+    sortOrder: 8,
+  },
 ];

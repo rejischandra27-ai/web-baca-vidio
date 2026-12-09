@@ -222,6 +222,7 @@ export default function ContributorManager({ contributors, books, videos, onRefr
                 <option value="Penulis Buku & Video">Penulis Buku &amp; Video</option>
                 <option value="Penulis Buku">Penulis Buku</option>
                 <option value="Pembuat Video">Pembuat Video</option>
+                <option value="Dosen Pengampu & Pembina">Dosen Pengampu &amp; Pembina</option>
               </select>
             </div>
 

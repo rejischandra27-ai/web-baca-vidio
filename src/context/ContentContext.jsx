@@ -67,6 +67,10 @@ export function ContentProvider({ children }) {
             role: useFallbackProfile ? fallback.role : item.role,
           };
         });
+        const drAjatDefault = defaultContributors.find((d) => d.id === 'dr-ajat');
+        if (drAjatDefault && !mergedContributors.some((c) => c.id === drAjatDefault.id)) {
+          mergedContributors.push(drAjatDefault);
+        }
         setBooks(mergedBooks);
         setVideos(data.videos);
         setContributors(mergedContributors);

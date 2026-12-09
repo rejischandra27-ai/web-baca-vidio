@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420" role="img" aria-label="Siluet Profil Dr. Ajat, S.H., M.Pd.">
+  <defs>
+    <linearGradient id="studioBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#223329" />
+      <stop offset="55%" stop-color="#14221a" />
+      <stop offset="100%" stop-color="#0b1510" />
+    </linearGradient>
+    <radialGradient id="studioBeam" cx="22%" cy="14%" r="75%">
+      <stop offset="0%" stop-color="#c8e6c9" stop-opacity="0.34" />
+      <stop offset="45%" stop-color="#81c784" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#0b1510" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="suitGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3f5d4b" />
+      <stop offset="100%" stop-color="#213529" />
+    </linearGradient>
+    <linearGradient id="headGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#51755f" />
+      <stop offset="100%" stop-color="#324c3c" />
+    </linearGradient>
+  </defs>
+
+  <!-- Studio Backdrop -->
+  <rect width="400" height="420" fill="url(#studioBg)" />
+  <rect width="400" height="420" fill="url(#studioBeam)" />
+
+  <!-- Subtle Academic Halo -->
+  <circle cx="200" cy="175" r="126" fill="none" stroke="#a5d6a7" stroke-opacity="0.18" stroke-width="1.5" />
+
+  <!-- Shoulders & Formal Suit Silhouette -->
+  <path
+    d="M44 420 C48 332, 94 288, 152 272 L172 266 L200 306 L228 266 L248 272 C306 288, 352 332, 356 420 Z"
+    fill="url(#suitGrad)"
+    stroke="#a5d6a7"
+    stroke-opacity="0.3"
+    stroke-width="1.5"
+  />
+
+  <!-- Collar & Tie Hint -->
+  <path d="M172 266 L200 342 L228 266 L214 260 L200 282 L186 260 Z" fill="#14221a" opacity="0.78" />
+  <path d="M194 284 L206 284 L209 354 L200 370 L191 354 Z" fill="#6ea47f" opacity="0.78" />
+
+  <!-- Neck -->
+  <path d="M176 222 L176 270 C186 278, 214 278, 224 270 L224 222 Z" fill="url(#headGrad)" />
+
+  <!-- Head Silhouette -->
+  <ellipse cx="200" cy="152" rx="60" ry="74" fill="url(#headGrad)" stroke="#a5d6a7" stroke-opacity="0.28" stroke-width="1.5" />
+
+  <!-- Hair Contour -->
+  <path
+    d="M140 140 C139 90, 166 68, 200 68 C234 68, 261 90, 260 140 C254 112, 235 94, 200 94 C165 94, 146 112, 140 140 Z"
+    fill="#1d2f24"
+  />
+
+  <!-- Glasses Hint -->
+  <g stroke="#c8e6c9" stroke-opacity="0.65" stroke-width="2.8" fill="none">
+    <rect x="157" y="134" width="36" height="22" rx="7" />
+    <rect x="207" y="134" width="36" height="22" rx="7" />
+    <line x1="193" y1="144" x2="207" y2="144" />
+  </g>
+</svg>

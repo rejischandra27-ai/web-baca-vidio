@@ -3,7 +3,7 @@
 ## 1. Identitas Proyek & Status Saat Ini
 - **Nama Proyek:** Echo Green (Web Cerita, Video Edukasi, & Dashboard CMS Ramah Lingkungan)
 - **Jenis Produk:** Website & Aplikasi CMS Ringan (Vite + React 18 + Tailwind CSS + Supabase)
-- **Fase Saat Ini:** `TEST` (Implementasi & verifikasi lokal lulus; menunggu pengisian kredensial Supabase dan otorisasi pengguna untuk `DEPLOY`)
+- **Fase Saat Ini:** `DEPLOY` (Produksi online aktif di `https://web-baca-vidio.vercel.app`, terhubung ke Supabase & GitHub `origin/main`)
 
 ## 2. Peta Dokumen & Tanggung Jawab Subjek
 | Subjek | Dokumen Utama | Status |
@@ -32,7 +32,7 @@
 - Patuhi alur: `PLAN → ARCHITECTURE → BUILD → TEST → DEPLOY`.
 - Pekerjaan ini berstatus **Complex** (Auth, Supabase DB & Storage, PDF-to-image, CRUD lintas komponen).
 - Tidak ada klaim selesai (`DONE`) sebelum seluruh unit test (`npm test`) dan production build (`npm run build`) lulus setelah edit terakhir, serta hasil dicek di browser.
-- **Deploy Gate:** Tidak melakukan deploy produksi otomatis tanpa persetujuan eksplisit pengguna.
+- **Auto-Deploy Online (Otorisasi Permanen Pengguna):** Pengguna telah memberikan persetujuan eksplisit permanen bahwa setiap perubahan kode/konten yang selesai diverifikasi (`npm test` dan `npm run build` lulus) harus langsung di-commit, di-push ke `origin/main`, dan dipastikan tayang online di `https://web-baca-vidio.vercel.app`.
 
 ## 6. Perintah Canonical
 - Install: `npm install`

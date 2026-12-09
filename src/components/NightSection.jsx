@@ -190,7 +190,7 @@ export default function NightSection({ onOpenStoryModal, onOpenVideoModal, onNav
             )}
           </motion.div>
 
-          {/* 7 Members Responsive Compact Portrait Cards */}
+          {/* Responsive Compact Portrait Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {teamMembers.map((member, idx) => (
               <motion.div
@@ -250,8 +250,10 @@ export default function NightSection({ onOpenStoryModal, onOpenVideoModal, onNav
                   </p>
                   <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] text-white/70">
                     <span>Klik foto untuk detail</span>
-                    <span className="text-[#81c784] font-semibold">
-                      {member.personBooks.length + member.personVideos.length} Karya
+                    <span className="text-[#81c784] font-semibold truncate max-w-[55%]">
+                      {member.personBooks.length + member.personVideos.length > 0
+                        ? `${member.personBooks.length + member.personVideos.length} Karya`
+                        : member.peranKarya}
                     </span>
                   </div>
                 </div>

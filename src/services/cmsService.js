@@ -15,8 +15,19 @@ const ACCENT_PALETTE = [
   'from-emerald-400 to-green-600',
 ];
 
+// Halaman hasil konversi PDF sebelum dukungan WASM (CCITTFax SMask) yang perlu dialihkan ke aset lokal utuh.
+const REPAIRED_BOOK_PAGE_URLS = {
+  'https://ejwptoazkldxzhlnnngt.supabase.co/storage/v1/object/public/echo-green-media/books/rara-dan-bimo/pages/1796782492081-page_18.jpg':
+    '/assets/books/rara-bimo/page_18.jpg',
+};
+
+export function repairBookPageUrl(url) {
+  return REPAIRED_BOOK_PAGE_URLS[url] || url;
+}
+
 export function mapBookRowToUi(row = {}) {
-  const pages = Array.isArray(row.pages) ? row.pages : [];
+  const rawPages = Array.isArray(row.pages) ? row.pages : [];
+  const pages = rawPages.map(repairBookPageUrl);
   const total = pages.length || Number(row.halaman) || 1;
   const deskripsi = row.deskripsi || '';
   return {

@@ -3,6 +3,24 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
+/**
+ * Membangun URL direktori aset WASM PDF.js (untuk dekode gambar JBIG2/CCITT/ICC).
+ */
+export function getPdfJsWasmUrl() {
+  const base = import.meta.env?.BASE_URL || '/';
+  return `${base.endsWith('/') ? base : `${base}/`}pdfjs-wasm/`;
+}
+
+/**
+ * Opsi standar pembukaan dokumen PDF agar seluruh gambar & profil warna ter-render utuh.
+ */
+export function buildPdfDocumentOptions(data) {
+  return {
+    data,
+    wasmUrl: getPdfJsWasmUrl(),
+  };
+}
+
 async function renderPdfPageToBlob(page, targetWidth = 1400, quality = 0.86, minScale = 1) {
   const initialViewport = page.getViewport({ scale: 1 });
   const scale = Math.min(2, Math.max(minScale, targetWidth / initialViewport.width));
@@ -35,7 +53,7 @@ async function renderPdfPageToBlob(page, targetWidth = 1400, quality = 0.86, min
  */
 export async function renderPdfCoverPreview(pdfFile) {
   const arrayBuffer = await pdfFile.arrayBuffer();
-  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+  const loadingTask = pdfjsLib.getDocument(buildPdfDocumentOptions(arrayBuffer));
   const pdfDoc = await loadingTask.promise;
   try {
     const firstPage = await pdfDoc.getPage(1);
@@ -52,7 +70,7 @@ export async function renderPdfCoverPreview(pdfFile) {
  */
 export async function renderPdfToPageImages(pdfFile, onProgress) {
   const arrayBuffer = await pdfFile.arrayBuffer();
-  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+  const loadingTask = pdfjsLib.getDocument(buildPdfDocumentOptions(arrayBuffer));
   const pdfDoc = await loadingTask.promise;
   const totalPages = pdfDoc.numPages;
   const pageBlobs = [];

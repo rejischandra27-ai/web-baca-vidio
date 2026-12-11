@@ -6,6 +6,7 @@ import {
   buildBookDbPayload,
   buildVideoDbPayload,
   buildContributorDbPayload,
+  repairBookPageUrl,
 } from './cmsService';
 
 describe('cmsService data mapping', () => {
@@ -110,5 +111,23 @@ describe('cmsService data mapping', () => {
     });
     expect(contribPayload.id).toBe('budi-santoso');
     expect(contribPayload.inisial).toBe('BS');
+  });
+
+  it('mengalihkan URL halaman 18 Rara & Bimo yang rusak ke aset lokal utuh tanpa mengubah halaman lain', () => {
+    const brokenPage18 =
+      'https://ejwptoazkldxzhlnnngt.supabase.co/storage/v1/object/public/echo-green-media/books/rara-dan-bimo/pages/1796782492081-page_18.jpg';
+    const normalPage17 =
+      'https://ejwptoazkldxzhlnnngt.supabase.co/storage/v1/object/public/echo-green-media/books/rara-dan-bimo/pages/1796782491731-page_17.jpg';
+
+    expect(repairBookPageUrl(brokenPage18)).toBe('/assets/books/rara-bimo/page_18.jpg');
+    expect(repairBookPageUrl(normalPage17)).toBe(normalPage17);
+
+    const ui = mapBookRowToUi({
+      id: 'rara-dan-bimo',
+      judul: 'Rara dan Bimo Sedih Karena Asap Pekat',
+      penulis: 'Ana Tri Rahayu, S.Pd.',
+      pages: [normalPage17, brokenPage18],
+    });
+    expect(ui.pages).toEqual([normalPage17, '/assets/books/rara-bimo/page_18.jpg']);
   });
 });

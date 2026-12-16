@@ -6,7 +6,10 @@ import { isSupabaseConfigured } from '../lib/supabaseClient';
 import { fetchAllContent } from '../services/cmsService';
 import { sortContributorsForDisplay } from '../utils/mediaHelpers';
 
-const LEGACY_DR_AJAT_PORTRAIT = '/assets/contributors/dr-ajat-silhouette.svg';
+const LEGACY_DR_AJAT_PORTRAITS = new Set([
+  '/assets/contributors/dr-ajat-silhouette.svg',
+  'https://ejwptoazkldxzhlnnngt.supabase.co/storage/v1/object/public/echo-green-media/contributors/dr-ajat/1797407153358-WhatsApp_Image_2026-12-16_at_14.45.07.jpeg',
+]);
 
 const LEGACY_PLACEHOLDER_BIOS = new Set([
   'Mengembangkan media pembelajaran memilah sampah melalui kisah interaktif Detektif Cilik Pemilah Sampah dan praktik kelas.',
@@ -63,7 +66,7 @@ export function ContentProvider({ children }) {
           if (!fallback) return item;
           const useFallbackProfile = !item.bio || LEGACY_PLACEHOLDER_BIOS.has(item.bio);
           const isLegacyLecturerAvatar =
-            item.id === 'dr-ajat' && item.fotoUrl === LEGACY_DR_AJAT_PORTRAIT;
+            item.id === 'dr-ajat' && LEGACY_DR_AJAT_PORTRAITS.has(item.fotoUrl);
           const isLegacyLecturerOrder =
             item.id === 'dr-ajat' && Number(item.sortOrder) === 8;
           return {

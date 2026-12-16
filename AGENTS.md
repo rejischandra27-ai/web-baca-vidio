@@ -21,7 +21,7 @@
 - **Perubahan Autentikasi / Hak Akses Dashboard:** Baca `docs/SECURITY.md`.
 
 ## 4. Aturan Non-Negotiable
-- **Menu Navigasi Utama:** `Home`, `Buku`, `Video Animasi`, `Video Bercerita`, `Kontributor`, `Tentang Kami`. (Istilah resmi memakai **"Video"**, bukan "Vidio").
+- **Menu Navigasi Utama:** `Beranda`, `Buku`, `Video Animasi`, `Video Bercerita`, `Kontributor`, `Tentang Kami`. (Istilah resmi memakai **"Video"**, bukan "Vidio").
 - **Tema Visual:** Bernuansa alam hijau segar (Echo Green), ramah anak untuk halaman publik, serta minimalis, kontras jelas, dan ramah orang tua/guru TK untuk halaman `/dashboard`.
 - **Pembaca Buku:** Buku baru yang diunggah lewat Dashboard (PDF) harus otomatis dikonversi menjadi halaman gambar per lembar agar tetap dapat dibaca menggunakan efek flipbook (`page-flip`) di `StoryReaderModal.jsx`.
 - **Pengelolaan Konten:** Dashboard `/dashboard` mendukung Tambah, Ubah (Edit), dan Hapus untuk **Buku**, **Video**, dan **Kontributor**, dilengkapi **Panduan Penggunaan**.

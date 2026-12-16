@@ -28,7 +28,7 @@ export default function Navbar({
   };
 
   const navLinks = [
-    { name: 'Home', href: '#home', path: '/' },
+    { name: 'Beranda', href: '#home', path: '/' },
     { name: 'Buku', href: '#buku', path: '/' },
     {
       name: 'Video Animasi',
@@ -84,11 +84,11 @@ export default function Navbar({
           : 'bg-transparent py-5'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
+      <div className="max-w-[1360px] mx-auto px-6 lg:px-8 flex items-center justify-between gap-6 xl:gap-10">
         {/* LOGO: ECHO GREEN */}
         <a
           href="/"
-          className="flex items-center gap-2.5 group cursor-pointer"
+          className="flex items-center gap-2.5 shrink-0 group cursor-pointer"
           onClick={(e) => {
             e.preventDefault();
             soundFx.playChime(580);
@@ -99,17 +99,17 @@ export default function Navbar({
             <Leaf size={22} className="fill-[#2e7d32]/20 text-[#2e7d32]" />
           </span>
           <div className="flex flex-col">
-            <span className="font-storybook text-lg tracking-[0.16em] font-extrabold text-[#0e2b17]">
+            <span className="font-storybook text-base xl:text-lg tracking-[0.14em] xl:tracking-[0.16em] font-extrabold text-[#0e2b17] whitespace-nowrap">
               ECHO GREEN
             </span>
-            <span className="text-[10px] tracking-wider font-semibold text-[#2e7d32] uppercase -mt-1">
+            <span className="text-[9px] xl:text-[10px] tracking-wider font-semibold text-[#2e7d32] uppercase -mt-1 whitespace-nowrap">
               Petualangan Sahabat Alam
             </span>
           </div>
         </a>
 
-        {/* DESKTOP MENU: Home, Buku, Video Animasi, Video Bercerita, Kontributor, Tentang Kami */}
-        <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#1b4d24]">
+        {/* DESKTOP MENU: Beranda, Buku, Video Animasi, Video Bercerita, Kontributor, Tentang Kami */}
+        <nav className="hidden min-[1120px]:flex items-center gap-4 xl:gap-6 text-[13px] xl:text-sm font-semibold text-[#1b4d24] whitespace-nowrap">
           {navLinks.map((item) => {
             const isActiveRoute = item.isRoute && currentPath === item.path;
             return (
@@ -117,7 +117,7 @@ export default function Navbar({
                 key={item.name}
                 href={item.href}
                 onClick={(e) => handleLinkClick(e, item)}
-                className={`hover:text-[#2e7d32] transition-colors duration-200 relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-[#2e7d32] after:transition-all after:duration-300 ${
+                className={`hover:text-[#2e7d32] transition-colors duration-200 relative py-1 whitespace-nowrap after:content-[''] after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-[#2e7d32] after:transition-all after:duration-300 ${
                   isActiveRoute
                     ? 'text-[#2e7d32] font-bold after:w-full'
                     : 'after:w-0 hover:after:w-full'
@@ -130,7 +130,7 @@ export default function Navbar({
         </nav>
 
         {/* RIGHT ACTIONS: AMBIENT SOUND, LOGIN GURU & CTA */}
-        <div className="hidden lg:flex items-center gap-2.5">
+        <div className="hidden min-[1120px]:flex items-center gap-2.5 xl:gap-3 shrink-0 whitespace-nowrap">
           <button
             onClick={toggleSound}
             title={isAudioOn ? 'Matikan Suara Alam' : 'Putar Suara Angin & Kicau Burung Hutan'}
@@ -149,7 +149,7 @@ export default function Navbar({
               soundFx.playChime(580);
               if (onNavigate) onNavigate('/dashboard');
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/90 hover:bg-white text-[#1b5e20] border border-[#c8e6c9] text-xs font-bold tracking-wide transition-all duration-200 shadow-sm hover:shadow cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 xl:px-4 py-2 xl:py-2.5 rounded-full bg-white/90 hover:bg-white text-[#1b5e20] border border-[#c8e6c9] text-xs font-bold tracking-wide transition-all duration-200 shadow-sm hover:shadow cursor-pointer"
           >
             <Lock size={13} />
             <span>Login Guru</span>
@@ -160,14 +160,14 @@ export default function Navbar({
               soundFx.playChime(620);
               onOpenStoryModal();
             }}
-            className="px-5 py-2.5 rounded-full bg-[#2e7d32] hover:bg-[#1b5e20] text-white text-xs font-bold tracking-wider transition-all duration-300 shadow-sm hover:shadow-md hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+            className="px-4 xl:px-5 py-2 xl:py-2.5 rounded-full bg-[#2e7d32] hover:bg-[#1b5e20] text-white text-xs font-bold tracking-wider transition-all duration-300 shadow-sm hover:shadow-md hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
           >
             Mulai Membaca 🌱
           </button>
         </div>
 
         {/* MOBILE TOGGLE */}
-        <div className="flex items-center gap-3 lg:hidden">
+        <div className="flex items-center gap-3 min-[1120px]:hidden">
           <button
             onClick={toggleSound}
             className={`p-2 rounded-full ${
@@ -189,7 +189,7 @@ export default function Navbar({
 
       {/* MOBILE DROPDOWN */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#f2f8f1] border-b border-[#c8e6c9] px-6 py-5 shadow-lg">
+        <div className="min-[1120px]:hidden bg-[#f2f8f1] border-b border-[#c8e6c9] px-6 py-5 shadow-lg">
           <div className="flex flex-col gap-3.5 text-base font-semibold text-[#0e2b17]">
             {navLinks.map((item) => (
               <a

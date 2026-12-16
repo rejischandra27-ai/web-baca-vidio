@@ -135,6 +135,38 @@ export function enrichContributorWithWorks(person = {}, books = [], videos = [])
   };
 }
 
+export function isLeadContributor(person = {}) {
+  return (
+    person?.id === 'dr-ajat' ||
+    /dosen|pembina/i.test(String(person?.peranKarya || person?.peran_karya || ''))
+  );
+}
+
+export function sortContributorsForDisplay(contributors = []) {
+  return [...contributors]
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => {
+      const aLead = isLeadContributor(a.item) ? 0 : 1;
+      const bLead = isLeadContributor(b.item) ? 0 : 1;
+      if (aLead !== bLead) return aLead - bLead;
+
+      const aOrder = Number(a.item?.sortOrder ?? 100);
+      const bOrder = Number(b.item?.sortOrder ?? 100);
+      if (aOrder !== bOrder) return aOrder - bOrder;
+
+      return a.index - b.index;
+    })
+    .map(({ item }) => item);
+}
+
+export function splitLeadAndOtherContributors(contributors = []) {
+  const sorted = sortContributorsForDisplay(contributors);
+  return {
+    leadContributors: sorted.filter((person) => isLeadContributor(person)),
+    otherContributors: sorted.filter((person) => !isLeadContributor(person)),
+  };
+}
+
 export function validateContributorPayload(contributor = {}) {
   const errors = [];
   if (!String(contributor.nama || '').trim()) {

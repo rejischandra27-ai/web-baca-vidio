@@ -8,6 +8,9 @@ import {
   validateContributorPayload,
   getInitials,
   enrichContributorWithWorks,
+  isLeadContributor,
+  sortContributorsForDisplay,
+  splitLeadAndOtherContributors,
 } from './mediaHelpers';
 
 describe('mediaHelpers', () => {
@@ -95,5 +98,24 @@ describe('mediaHelpers', () => {
     );
     expect(enriched.personBooks).toHaveLength(1);
     expect(enriched.personVideos).toHaveLength(2);
+  });
+
+  it('memposisikan dosen pembina di awal dan memisahkannya dari daftar penulis lain', () => {
+    const sample = [
+      { id: 'evi', nama: 'Evi Noviyah, S.Pd.', peranKarya: 'Penulis Buku & Video', sortOrder: 1 },
+      { id: 'ana', nama: 'Ana Tri Rahayu, S.Pd.', peranKarya: 'Penulis Buku & Video', sortOrder: 2 },
+      { id: 'dr-ajat', nama: 'Dr. Ajat, S.H., M.Pd.', peranKarya: 'Dosen Pengampu & Pembina', sortOrder: 8 },
+    ];
+
+    expect(isLeadContributor(sample[2])).toBe(true);
+    expect(isLeadContributor(sample[0])).toBe(false);
+
+    const sorted = sortContributorsForDisplay(sample);
+    expect(sorted.map((item) => item.id)).toEqual(['dr-ajat', 'evi', 'ana']);
+
+    const { leadContributors, otherContributors } = splitLeadAndOtherContributors(sample);
+    expect(leadContributors).toHaveLength(1);
+    expect(leadContributors[0].id).toBe('dr-ajat');
+    expect(otherContributors.map((item) => item.id)).toEqual(['evi', 'ana']);
   });
 });

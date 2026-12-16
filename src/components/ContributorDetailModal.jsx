@@ -9,6 +9,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { soundFx } from '../utils/sound';
+import { isLeadContributor } from '../utils/mediaHelpers';
 
 export default function ContributorDetailModal({
   person,
@@ -27,6 +28,7 @@ export default function ContributorDetailModal({
 
   const books = person?.personBooks || [];
   const videos = person?.personVideos || [];
+  const isLead = isLeadContributor(person);
 
   return (
     <AnimatePresence>
@@ -40,7 +42,9 @@ export default function ContributorDetailModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 16 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-[#c8e6c9] overflow-hidden flex flex-col md:flex-row max-h-[90vh]"
+            className={`relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[90vh] ${
+              isLead ? 'border border-[#c8a346]/60' : 'border border-[#c8e6c9]'
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -77,8 +81,17 @@ export default function ContributorDetailModal({
             {/* DETAIL CONTENT COLUMN */}
             <div className="flex-1 p-6 sm:p-7 overflow-y-auto space-y-5 text-[#0e2b17]">
               <div className="pr-10">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[#e8f5e9] text-[#1b5e20] mb-2">
-                  <CheckCircle2 size={13} className="text-[#2e7d32]" />
+                <span
+                  className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full mb-2 ${
+                    isLead
+                      ? 'bg-gradient-to-r from-[#eef7ee] to-[#fbf5e3] border border-[#c8a346]/45 text-[#7a5b11]'
+                      : 'bg-[#e8f5e9] text-[#1b5e20]'
+                  }`}
+                >
+                  <CheckCircle2
+                    size={13}
+                    className={isLead ? 'text-[#9b7416]' : 'text-[#2e7d32]'}
+                  />
                   {person.peranKarya}
                 </span>
                 <h3 className="font-storybook text-2xl sm:text-3xl font-bold leading-snug">

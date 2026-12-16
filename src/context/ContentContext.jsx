@@ -4,6 +4,9 @@ import { videosData as defaultVideos } from '../data/videosData';
 import { defaultContributors } from '../data/defaultContributors';
 import { isSupabaseConfigured } from '../lib/supabaseClient';
 import { fetchAllContent } from '../services/cmsService';
+import { sortContributorsForDisplay } from '../utils/mediaHelpers';
+
+const LEGACY_DR_AJAT_PORTRAIT = '/assets/contributors/dr-ajat-silhouette.svg';
 
 const LEGACY_PLACEHOLDER_BIOS = new Set([
   'Mengembangkan media pembelajaran memilah sampah melalui kisah interaktif Detektif Cilik Pemilah Sampah dan praktik kelas.',
@@ -59,21 +62,29 @@ export function ContentProvider({ children }) {
           const fallback = defaultContributors.find((d) => d.id === item.id);
           if (!fallback) return item;
           const useFallbackProfile = !item.bio || LEGACY_PLACEHOLDER_BIOS.has(item.bio);
+          const isLegacyLecturerAvatar =
+            item.id === 'dr-ajat' && item.fotoUrl === LEGACY_DR_AJAT_PORTRAIT;
+          const isLegacyLecturerOrder =
+            item.id === 'dr-ajat' && Number(item.sortOrder) === 8;
           return {
             ...item,
-            fotoUrl: item.fotoUrl || fallback.fotoUrl || '',
+            fotoUrl:
+              !item.fotoUrl || isLegacyLecturerAvatar
+                ? fallback.fotoUrl || ''
+                : item.fotoUrl,
             bio: useFallbackProfile ? fallback.bio : item.bio,
             instansi: useFallbackProfile ? fallback.instansi : item.instansi,
             role: useFallbackProfile ? fallback.role : item.role,
+            sortOrder: isLegacyLecturerOrder ? fallback.sortOrder : item.sortOrder,
           };
         });
         const drAjatDefault = defaultContributors.find((d) => d.id === 'dr-ajat');
         if (drAjatDefault && !mergedContributors.some((c) => c.id === drAjatDefault.id)) {
-          mergedContributors.push(drAjatDefault);
+          mergedContributors.unshift(drAjatDefault);
         }
         setBooks(mergedBooks);
         setVideos(data.videos);
-        setContributors(mergedContributors);
+        setContributors(sortContributorsForDisplay(mergedContributors));
         setNeedsSeed(false);
       }
       setIsOnlineMode(true);

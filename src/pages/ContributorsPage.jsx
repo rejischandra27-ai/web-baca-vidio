@@ -1,16 +1,14 @@
 import React, { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
 import {
   Users,
   ArrowLeft,
-  ArrowUpRight,
   Sparkles,
-  CheckCircle2,
 } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
 import { soundFx } from '../utils/sound';
 import { enrichContributorWithWorks } from '../utils/mediaHelpers';
 import ContributorDetailModal from '../components/ContributorDetailModal';
+import ContributorShowcase from '../components/ContributorShowcase';
 
 export default function ContributorsPage({ onOpenStoryModal, onOpenVideoModal, onNavigate }) {
   const { contributors, books, videos } = useContent();
@@ -95,87 +93,12 @@ export default function ContributorsPage({ onOpenStoryModal, onOpenVideoModal, o
           </div>
         </div>
 
-        {/* CONTRIBUTORS GRID (COMPACT PORTRAIT CARDS) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredContributors.map((person, idx) => {
-            const totalWorks = person.personBooks.length + person.personVideos.length;
-            return (
-              <motion.article
-                key={person.id}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: idx * 0.04 }}
-                onClick={() => {
-                  soundFx.playChime(580);
-                  setSelectedPerson(person);
-                }}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    soundFx.playChime(580);
-                    setSelectedPerson(person);
-                  }
-                }}
-                className="group bg-white rounded-3xl overflow-hidden border border-[#d5ead3] shadow-sm hover:shadow-xl hover:border-[#81c784] transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2e7d32]"
-              >
-                {/* LARGE CLICKABLE PORTRAIT */}
-                <div className="relative w-full h-72 sm:h-80 overflow-hidden bg-[#edf6ed]">
-                  {person.fotoUrl ? (
-                    <>
-                      <img
-                        src={person.fotoUrl}
-                        alt={person.nama}
-                        className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0e2b17]/70 via-[#0e2b17]/20 to-transparent pointer-events-none" />
-                    </>
-                  ) : (
-                    <div
-                      className={`w-full h-full bg-gradient-to-br ${person.accent || 'from-emerald-500 to-teal-700'} flex flex-col items-center justify-center relative`}
-                    >
-                      <div className="w-24 h-24 rounded-3xl bg-white/20 backdrop-blur-sm border border-white/30 text-white font-storybook font-bold flex items-center justify-center text-4xl shadow-lg group-hover:scale-105 transition-transform">
-                        {person.inisial}
-                      </div>
-                      <span className="mt-3 text-xs font-semibold tracking-wide text-white/85">
-                        Pendidik &amp; Kreator Echo Green
-                      </span>
-                    </div>
-                  )}
-
-                  <span className="absolute bottom-3.5 left-4 inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-white/95 text-[#1b5e20] shadow-sm">
-                    <CheckCircle2 size={13} className="text-[#2e7d32]" />
-                    {person.peranKarya}
-                  </span>
-
-                  <span className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-black/45 text-white backdrop-blur-sm opacity-90 group-hover:bg-[#2e7d32] transition-colors">
-                    <span>Detail</span>
-                    <ArrowUpRight size={12} />
-                  </span>
-                </div>
-
-                {/* COMPACT FOOTER */}
-                <div className="p-5 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="font-storybook text-xl font-bold text-[#0e2b17] leading-snug truncate">
-                      {person.nama}
-                    </h2>
-                    <p className="text-sm text-[#2e7d32] font-semibold mt-0.5 truncate">
-                      {person.role}
-                    </p>
-                  </div>
-
-                  {totalWorks > 0 && (
-                    <span className="shrink-0 px-3 py-1.5 rounded-xl bg-[#f4f9f4] border border-[#d5ead3] text-xs font-bold text-[#1b5e20]">
-                      {totalWorks} Karya
-                    </span>
-                  )}
-                </div>
-              </motion.article>
-            );
-          })}
-        </div>
+        {/* FEATURED LEAD MENTOR + BALANCED AUTHORS SHOWCASE */}
+        <ContributorShowcase
+          contributors={filteredContributors}
+          onSelect={setSelectedPerson}
+          variant="light"
+        />
       </div>
 
       <ContributorDetailModal

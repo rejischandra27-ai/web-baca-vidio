@@ -44,7 +44,7 @@ export default function Footer({ onSelectVideoCategory, onNavigate, currentPath 
           Petualangan Kecil. Dampak Besar Bagi Kelestarian Bumi.
         </p>
 
-        {/* MENU: Beranda, Buku, Video Animasi, Video Bercerita, Kontributor, Tentang Kami */}
+        {/* MENU: Beranda, Tentang Kami, Buku, Video Animasi, Video Bercerita, Kontributor */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-5 sm:gap-7 text-sm text-[#1b4d24] font-semibold">
           <a
             href="#home"
@@ -52,6 +52,13 @@ export default function Footer({ onSelectVideoCategory, onNavigate, currentPath 
             onClick={(e) => handleSectionLink(e, 'home')}
           >
             Beranda
+          </a>
+          <a
+            href="#tentang"
+            className="hover:text-[#2e7d32] transition-colors"
+            onClick={(e) => handleSectionLink(e, 'tentang')}
+          >
+            Tentang Kami
           </a>
           <a
             href="#buku"
@@ -95,13 +102,6 @@ export default function Footer({ onSelectVideoCategory, onNavigate, currentPath 
             className="hover:text-[#2e7d32] transition-colors"
           >
             Kontributor
-          </a>
-          <a
-            href="#tentang"
-            className="hover:text-[#2e7d32] transition-colors"
-            onClick={(e) => handleSectionLink(e, 'tentang')}
-          >
-            Tentang Kami
           </a>
         </div>
 

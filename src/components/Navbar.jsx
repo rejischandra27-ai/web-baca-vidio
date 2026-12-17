@@ -29,6 +29,7 @@ export default function Navbar({
 
   const navLinks = [
     { name: 'Beranda', href: '#home', path: '/' },
+    { name: 'Tentang Kami', href: '#tentang', path: '/' },
     { name: 'Buku', href: '#buku', path: '/' },
     {
       name: 'Video Animasi',
@@ -47,7 +48,6 @@ export default function Navbar({
       },
     },
     { name: 'Kontributor', href: '/kontributor', path: '/kontributor', isRoute: true },
-    { name: 'Tentang Kami', href: '#tentang', path: '/' },
   ];
 
   const handleLinkClick = (e, item) => {
@@ -108,7 +108,7 @@ export default function Navbar({
           </div>
         </a>
 
-        {/* DESKTOP MENU: Beranda, Buku, Video Animasi, Video Bercerita, Kontributor, Tentang Kami */}
+        {/* DESKTOP MENU: Beranda, Tentang Kami, Buku, Video Animasi, Video Bercerita, Kontributor */}
         <nav className="hidden min-[1120px]:flex items-center gap-4 xl:gap-6 text-[13px] xl:text-sm font-semibold text-[#1b4d24] whitespace-nowrap">
           {navLinks.map((item) => {
             const isActiveRoute = item.isRoute && currentPath === item.path;
